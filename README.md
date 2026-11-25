@@ -125,7 +125,7 @@ ok   tutorial/programs/01-hello.tl
 10 program(s), 0 failure(s)
 ```
 
-[measured 2026-11-03 · `tallow 1.7.1` · tutorial, example and script programs: 10 run, **1 failure** — `examples/scripts/wc.tl` counts 3 lines on the compiled plane and 2 in the interpreter for a two-line fixture, both exiting 0. A second divergence found the same day is not covered by the harness at all: indexing a literal array-of-arrays prints the wrong element on the compiled plane (`[[10,20],[30,40]][1][0]` → 30 interpreted, 0 native). Both are unchanged from 1.7.0 and both are 1.8 items; they are recorded under `conformance/findings/`, not `conformance/cases/` — a case asserts that the planes agree, and here they do not]
+[measured 2026-11-25 · `tallow 1.7.2` · tutorial, example and script programs: 10 run, **1 failure** — `examples/scripts/wc.tl` counts 3 lines on the compiled plane and 2 in the interpreter for a two-line fixture, both exiting 0. Re-measured unchanged at 1.7.2. A second divergence found earlier is not covered by the harness at all: indexing a literal array-of-arrays prints the wrong element on the compiled plane (`[[10,20],[30,40]][1][0]` → 30 interpreted, 0 native). Both are 1.8 items; they are recorded under `conformance/findings/`, not `conformance/cases/` — a case asserts that the planes agree, and here they do not. The conformance suite itself is green on the same binary: `0 failure(s), 32 case(s) run, 2 skipped`]
 
 ## Read it
 
@@ -151,10 +151,10 @@ The conformance suite is the arbiter:
 
 ```console
 $ python3 conformance/run.py --tallow /path/to/tallow
-0 failure(s), 20 case(s) run, 2 skipped
+0 failure(s), 32 case(s) run, 2 skipped
 ```
 
-[measured 2026-10-26 · engine `main` at `a8921c3` · the two skipped cases exercise the opt-in `zk` and `fhe` surfaces; `--features zk,fhe` runs them]
+[measured 2026-11-25 · `tallow 1.7.2` installed CLI at `ebe15a7` · the two skipped cases exercise the opt-in `zk` and `fhe` surfaces; `--features zk,fhe` runs them]
 
 Every case in `conformance/cases/` is a `.tl` program paired with the exact stdout and exit status the reference engine produced:
 
