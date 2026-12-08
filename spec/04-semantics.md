@@ -133,9 +133,49 @@ Decorators are compile-time contracts, checked by dedicated passes before code g
 - `@agent_task(id: …, timeout: …, max_requests: …, can_write: …, can_spawn: …)` — declares
   an agent's autonomy level and resource budget. `can_spawn: true` at level L3 is a compile
   error, and `@legal` is required on every agent function (E0805).
+- `@export` / `@export(name: "symbol")` — makes a function part of the C ABI surface. A bare
+  `@export` exports the function under its own `.tl` name; the `name:` form exports it under
+  the given C identifier verbatim (there is no `tallow_<module>_<fn>` mangling). See §4.9.1.
 
 Violations are diagnostics, not runtime checks: a program that fails these passes does not
 compile, which is the point — the policy is enforced before the code can run.
+
+### 4.9.1 Exporting a function to C
+
+`@export` has no effect on a normal build. It becomes a symbol only when the program is
+built as a shared library:
+
+```console
+$ tallow build shop.tl --emit=cdylib --out-dir .   # libtallow_shop.so
+$ tallow build shop.tl --emit=header --out-dir .   # shop.h + shop.rs
+```
+
+`--emit=header` writes the declarations; `--emit=cdylib` writes the library. Both are
+generated from the same source, and a build refuses rather than promising a layout it does
+not produce.
+
+**What may cross.** `i64`, `i32`, `f64`, `bool` (as C99 `bool`), `String` (a borrowed
+`const char *`), `Bytes`, and a struct — **returned** by value. A struct taken as a
+**parameter** is refused, as is `T?`: both need a conversion the compiler does not perform
+yet, and the refusal names the declaration.
+
+**Refused outright.** A function carrying `@legal`, or one whose signature reaches a
+`private` / `secret`-qualified type (directly or through an alias), cannot be exported. The
+qualifier lives on a type alias or a field — `type SecretSSN = secret String` — not on a
+parameter spelling. A C boundary exports the value and drops the compiler's proof that it
+was never logged or serialized, so the compiler refuses the export instead of widening the
+guarantee.
+
+**Refused names.** A symbol that collides with what the compiler or libc already provides
+(`tallow_abi_version`, `__tallow_entry`, `main`, `printf`, `malloc`, …), a name that is not
+a C identifier, and `@export(name: …)` with a non-string argument are all build errors.
+
+**Diagnostics.** `W0400` warns that `@export` produces no symbol without `--emit=cdylib`;
+`W0401` warns that the name is not a C identifier. Both are warnings — the same source is
+legitimately built either way — while an unrepresentable type is an error at the artefact.
+
+Every cdylib exports `tallow_abi_version()`, returning the ABI as `major << 16 | minor`. A
+host must resolve it and refuse a library whose major differs before calling anything else.
 
 ## 4.10 Concurrency
 
