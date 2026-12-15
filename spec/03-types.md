@@ -32,7 +32,7 @@ specifically.
 ## 3.2 Composite types
 
 ```
-[]T        slice of T                    []String, [[Float]]
+[]T        slice of T                    []String, [][]Float
 T?         optional T                    i64?, WaitResult?
 (A, B)     tuple                        (String, i64)
 fn(T) -> R function value               fn(i64) -> i64
@@ -44,7 +44,7 @@ Name<T>    user generic                  Map<String, i64>
 ```
 
 Slices are the only sequence type; there is no fixed-size array type. `[]T` may be nested
-(`[[Float]]`), and a slice of structs (`[]Item`) is the normal way to return extracted rows.
+(`[][]Float`), and a slice of structs (`[]Item`) is the normal way to return extracted rows.
 
 ## 3.3 Optionals
 

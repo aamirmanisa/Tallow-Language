@@ -83,6 +83,11 @@ jobs:
       - name: Compare a fresh generation against the committed spec
         run: python3 tools/check_drift.py --engine engine
 
+      # DOC-1 / DOC-2: counts written in README prose must match the tree
+      # (error codes from spec/generated.json, cases from conformance/cases).
+      - name: Written counts match the tree
+        run: python3 tools/check_counts.py
+
   conformance:
     name: Conformance corpus against the pinned engine
     runs-on: ubuntu-24.04

@@ -10,7 +10,7 @@ Normative, in reading order. Read 00 before arguing about any later section: it 
 | 02 | [`02-grammar.md`](02-grammar.md) — the grammar, production by production | hand |
 | 03 | [`03-types.md`](03-types.md) — type system, inference, optionals, results | hand |
 | 04 | [`04-semantics.md`](04-semantics.md) — evaluation order, scoping, mutation | hand |
-| 05 | [`05-errors.md`](05-errors.md) — the error model and the 176-code catalogue | generated |
+| 05 | [`05-errors.md`](05-errors.md) — the error model and the 206-code catalogue | generated |
 | 06 | [`06-stdlib.md`](06-stdlib.md) — the declared standard-library surface and contracts | generated |
 
 ## Generated sections
