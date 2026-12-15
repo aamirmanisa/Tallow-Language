@@ -133,6 +133,10 @@ meaning. A conforming implementation MUST emit the diagnostic and MUST apply the
 reject the program outright — silently doing something else is not conforming. (An undefined
 type name is no longer in this section: it is error E0127, §3.1.)
 
+Codes are not reused. W0100 is retired: it named an undefined type until that became E0127, and
+the legal pass's advisory for `fetch()` in a function declared `personal_data: true` with no browser
+operations, which shared the code, is now **W0105** (still a warning).
+
 **Strict mode.** `--deny-warnings` on `tallow check`, `tallow run` and `tallow build` — or
 `TALLOW_DENY_WARNINGS=1`, or `[check] deny_warnings = true` in the `tallow.toml` beside the
 program (or in its parent directory) — turns every warning, W0103 included, into an error. It
