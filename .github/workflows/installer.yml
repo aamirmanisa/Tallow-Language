@@ -1,0 +1,34 @@
+name: Installer tests
+
+# install/install.sh is what `curl … | sh` runs, so a regression there ships to
+# every new user. These tests use a local file:// mock release with stand-in
+# cosign and gh binaries (the runner's real ones are hidden by a minimal PATH):
+# no toolchain, no network, no real signatures. They cover the checksum gate and
+# the Sigstore-bundle / attestation gate, under bash and under dash.
+
+on:
+  push:
+    branches: [main]
+    paths: ["install/**", ".github/workflows/installer.yml"]
+  pull_request:
+    paths: ["install/**", ".github/workflows/installer.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  installer:
+    name: Installer tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Syntax check (bash and POSIX sh)
+        run: bash -n install/install.sh && dash -n install/install.sh
+      - name: Checksum gate
+        run: bash install/test-install-checksum.sh install/install.sh
+      - name: Signature / attestation gate (bash)
+        run: bash install/test-install-provenance.sh install/install.sh
+      - name: Signature / attestation gate (dash)
+        run: INST_SHELL=dash bash install/test-install-provenance.sh install/install.sh
