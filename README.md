@@ -11,7 +11,7 @@
 <sub><a href="#learn-it">Learn it</a> &nbsp;·&nbsp; <a href="#read-it">Read the spec</a> &nbsp;·&nbsp; <a href="#verify-an-implementation">Verify an engine</a> &nbsp;·&nbsp; <a href="#install">Install</a> &nbsp;·&nbsp; <a href="#what-is-in-here">Repository map</a></sub>
 
 ![specification 00–06 · normative](https://img.shields.io/badge/specification-00%E2%80%9306%20normative-E39B3E?style=flat-square&labelColor=171513)
-![conformance 37 cases](https://img.shields.io/badge/conformance-37%20cases-E39B3E?style=flat-square&labelColor=171513)
+![conformance 45 cases](https://img.shields.io/badge/conformance-45%20cases-E39B3E?style=flat-square&labelColor=171513)
 ![error catalogue 206 codes](https://img.shields.io/badge/error%20catalogue-206%20codes-E39B3E?style=flat-square&labelColor=171513)
 ![licence CC BY 4.0 + MIT](https://img.shields.io/badge/licence-CC%20BY%204.0%20%2B%20MIT-6E675D?style=flat-square&labelColor=171513)
 [![spec freshness and conformance](https://github.com/aamirmanisa/Tallow-Language/actions/workflows/spec-freshness.yml/badge.svg)](https://github.com/aamirmanisa/Tallow-Language/actions/workflows/spec-freshness.yml)
@@ -125,7 +125,7 @@ ok   tutorial/programs/01-hello.tl
 10 program(s), 0 failure(s)
 ```
 
-[re-measured 2026-12-14 against tallowsphere `main` (`b734017`): the literal array-of-arrays index (`[[10,20],[30,40]][1][0]`) now prints `30` on both planes and is promoted to `conformance/cases/65-nested-literal-index`. `examples/scripts/wc.tl` still fails on the compiled plane, now at build time (an invalid `&&` phi, finding PAR-4); the fix is tallowsphere #54, and with it the harness reports `10 program(s), 0 failure(s)`. The conformance suite is green on the same engine: `0 failure(s), 35 case(s) run, 2 skipped`]
+[re-measured 2026-12-14 against tallowsphere `main` (`b734017`): the literal array-of-arrays index (`[[10,20],[30,40]][1][0]`) now prints `30` on both planes and is promoted to `conformance/cases/65-nested-literal-index`. `examples/scripts/wc.tl` still fails on the compiled plane, now at build time (an invalid `&&` phi, finding PAR-4); the fix is tallowsphere #54, and with it the harness reports `10 program(s), 0 failure(s)`. The conformance suite (37 cases at that point) was green on the same engine with 35 run and 2 skipped; cases 66–73 (COE-2/3/4) need tallowsphere #65 and were measured against that branch, below]
 
 ## Read it
 
@@ -151,10 +151,10 @@ The conformance suite is the arbiter:
 
 ```console
 $ python3 conformance/run.py --tallow /path/to/tallow
-0 failure(s), 35 case(s) run, 2 skipped
+0 failure(s), 43 case(s) run, 2 skipped
 ```
 
-[measured 2026-12-14 · debug build of tallowsphere `b734017` plus #56 (STD-1, which no case here touches) · the two skipped cases exercise the opt-in `zk` and `fhe` surfaces; `--features zk,fhe` runs them]
+[measured 2026-12-14 · debug build of tallowsphere `fix/typecheck-strictness` (#65, stacked on #53) · the two skipped cases exercise the opt-in `zk` and `fhe` surfaces; `--features zk,fhe` runs them]
 
 Every case in `conformance/cases/` is a `.tl` program paired with the exact stdout and exit status the reference engine produced:
 
@@ -180,7 +180,7 @@ assets/         hero and diagram sources (SVG) plus the rendered PNGs
 spec/           the normative specification, in reading order
 tutorial/       six chapters plus tutorial/programs/ — every one runnable
 examples/       complete programs (fizzbuzz, optionals, enums, scripts/wc.tl, scripts/todo.tl)
-conformance/    cases/ (37 programs + recorded expectations), findings/, run.py
+conformance/    cases/ (45 programs + recorded expectations), findings/, run.py
 install/        install.sh and packaging notes
 tools/          generate.py — regenerates generated spec sections from the engine
 ```

@@ -25,7 +25,7 @@ so that two implementations cannot differ on output ordering.
 | everything else | yes |
 
 A condition whose static type is not `bool` produces **W0103** and is still evaluated by the
-table above. *(reference: verified — `if 0`, `if ""`, `if nil`, `if []` all take the false
+table above; under strict mode (`--deny-warnings`, §3.7) it is an error instead. *(reference: verified — `if 0`, `if ""`, `if nil`, `if []` all take the false
 branch; `if 1` takes the true branch.)*
 
 ## 4.3 Arithmetic
