@@ -28,6 +28,31 @@ from the engine repository's releases. Until a release is published it names the
 asset, the URL and the platform, and exits **2** without installing anything. It
 never installs bytes it could not fetch and verify.
 
+## How the download is verified
+
+1. **Checksum.** `<asset>.sha256` must exist and match. A missing checksum stops
+   the install (exit 3; `TALLOW_ALLOW_UNVERIFIED=1` overrides).
+2. **Signature / provenance.** The checksum is served by the same host as the
+   archive, so it proves integrity, not origin. Every release archive is also
+   signed keylessly with Sigstore in `aamirmanisa/tallowsphere`'s
+   `release.yml` (`<asset>.sigstore.json`) and carries a GitHub build-provenance
+   attestation. `install.sh` uses whichever verifier the machine has:
+
+   | available | check | on failure |
+   |---|---|---|
+   | `cosign` | `cosign verify-blob --bundle <asset>.sigstore.json`, issuer `https://token.actions.githubusercontent.com`, identity `https://github.com/aamirmanisa/tallowsphere/.github/workflows/release.yml@refs/tags/v*` | exit 4, nothing installed |
+   | `gh` (logged in) | `gh attestation verify <asset> --repo aamirmanisa/tallowsphere --signer-workflow aamirmanisa/tallowsphere/.github/workflows/release.yml` | exit 4, nothing installed |
+   | neither | a notice; the checksum alone decides | — |
+
+   A verifier that is present but finds **no** signature fails closed as well,
+   so deleting the bundle cannot downgrade the check. `TALLOW_VERIFY=require`
+   also fails when no verifier is installed; `TALLOW_VERIFY=checksum` skips the
+   signature step on purpose (needed with cosign for releases up to v1.7.3, which
+   predate the bundle; `gh` verifies those through their attestation).
+
+   For `--from <archive>`, the signature is checked when `<archive>.sigstore.json`
+   sits beside it (or always with `TALLOW_VERIFY=require`).
+
 ## Building from source instead
 
 ```sh
