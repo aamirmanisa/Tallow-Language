@@ -2,7 +2,8 @@
 
 Tallow is statically typed: every binding, field, parameter and return value has a type
 fixed at compile time. There is no implicit `nil` for non-optional types and no implicit
-conversion between numeric widths.
+conversion between numeric types, with one exception: an integer *literal* fills a float slot
+exactly (§3.1).
 
 ## 3.1 Built-in types
 
@@ -18,21 +19,27 @@ conversion between numeric widths.
 | `nil` | the absent value; the only inhabitant of `T?` when no value is present |
 
 An integer literal has type `i64` unless the context demands otherwise; a float literal has
-type `f64`. A name that is not a built-in and not declared in scope produces **W0100**
-(`type … is not defined in this scope`) and is treated as the default integer — a warning,
-not an error, so a typo in a type position does not silently change behaviour without a
-diagnostic.
+type `f64`. A name that is not a built-in and not declared in scope is **E0127** (`type … is not
+defined in this scope`) — an error: a typo in a type position must not change a value's type.
+(Until 2026-12 this was warning W0100 with a fallback to the default integer.)
+
+**Integers in float positions.** An integer *literal*, optionally negated, may appear wherever a
+float is required — argument, return value, default value, struct field, `let`/`var`
+annotation, assignment — and denotes the exactly equal float: `2` is `2.0`. Any other integer
+value (a variable, a call result, an expression such as `n + 1`) in such a position is **E0117**;
+convert it explicitly with `n as f64` or `n.to_float()`. Arithmetic that mixes an integer and a
+float operand (`n + 0.5`) is not covered by this rule and is unchanged.
 
 `Int` and `Float` are language type names, not only manifest spellings: `Int` is a
 128-bit integer and `Float` is `f64`, matching the literal types in §1. User code may
-write `fn f(x: Int)` and it resolves — it no longer earns a W0100, and the stdlib
+write `fn f(x: Int)` and it resolves (it is not an unknown name, E0127), and the stdlib
 declaration files use the same names. Use `i64` / `f64` when you mean those widths
 specifically.
 
 ## 3.2 Composite types
 
 ```
-[]T        slice of T                    []String, [[Float]]
+[]T        slice of T                    []String, [][]Float
 T?         optional T                    i64?, WaitResult?
 (A, B)     tuple                        (String, i64)
 fn(T) -> R function value               fn(i64) -> i64
@@ -44,7 +51,7 @@ Name<T>    user generic                  Map<String, i64>
 ```
 
 Slices are the only sequence type; there is no fixed-size array type. `[]T` may be nested
-(`[[Float]]`), and a slice of structs (`[]Item`) is the normal way to return extracted rows.
+(`[][]Float`), and a slice of structs (`[]Item`) is the normal way to return extracted rows.
 
 ## 3.3 Optionals
 
@@ -120,9 +127,18 @@ with dot syntax (`page.title`, `page.goto(url)`). A trait declares method signat
 
 ## 3.7 Diagnostics that are warnings
 
-Not every type irregularity is fatal. Conditions that are not `bool` produce **W0103** and
-are evaluated by the truthiness rules of §4.2; undefined type names produce **W0100** and
-fall back to the default integer. Both are warnings because the program still has a
-defined meaning; a conforming implementation MUST emit the diagnostic and MUST apply the
-same fallback, or reject the program outright — silently doing something else is not
-conforming.
+Not every type irregularity is fatal. A condition that is not `bool` produces **W0103** and is
+evaluated by the truthiness rules of §4.2: a warning, because the program still has a defined
+meaning. A conforming implementation MUST emit the diagnostic and MUST apply the same rule, or
+reject the program outright — silently doing something else is not conforming. (An undefined
+type name is no longer in this section: it is error E0127, §3.1.)
+
+Codes are not reused. W0100 is retired: it named an undefined type until that became E0127, and
+the legal pass's advisory for `fetch()` in a function declared `personal_data: true` with no browser
+operations, which shared the code, is now **W0105** (still a warning).
+
+**Strict mode.** `--deny-warnings` on `tallow check`, `tallow run` and `tallow build` — or
+`TALLOW_DENY_WARNINGS=1`, or `[check] deny_warnings = true` in the `tallow.toml` beside the
+program (or in its parent directory) — turns every warning, W0103 included, into an error. It
+is applied before either execution plane is chosen, so the interpreter and the compiler refuse
+the same programs.

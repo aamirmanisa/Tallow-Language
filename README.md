@@ -11,8 +11,8 @@
 <sub><a href="#learn-it">Learn it</a> &nbsp;·&nbsp; <a href="#read-it">Read the spec</a> &nbsp;·&nbsp; <a href="#verify-an-implementation">Verify an engine</a> &nbsp;·&nbsp; <a href="#install">Install</a> &nbsp;·&nbsp; <a href="#what-is-in-here">Repository map</a></sub>
 
 ![specification 00–06 · normative](https://img.shields.io/badge/specification-00%E2%80%9306%20normative-E39B3E?style=flat-square&labelColor=171513)
-![conformance 21 cases](https://img.shields.io/badge/conformance-22%20cases-E39B3E?style=flat-square&labelColor=171513)
-![error catalogue 176 codes](https://img.shields.io/badge/error%20catalogue-176%20codes-E39B3E?style=flat-square&labelColor=171513)
+![conformance 45 cases](https://img.shields.io/badge/conformance-45%20cases-E39B3E?style=flat-square&labelColor=171513)
+![error catalogue 206 codes](https://img.shields.io/badge/error%20catalogue-206%20codes-E39B3E?style=flat-square&labelColor=171513)
 ![licence CC BY 4.0 + MIT](https://img.shields.io/badge/licence-CC%20BY%204.0%20%2B%20MIT-6E675D?style=flat-square&labelColor=171513)
 [![spec freshness and conformance](https://github.com/aamirmanisa/Tallow-Language/actions/workflows/spec-freshness.yml/badge.svg)](https://github.com/aamirmanisa/Tallow-Language/actions/workflows/spec-freshness.yml)
 
@@ -48,7 +48,7 @@ $ tallow --version
 
 The installer resolves the newest published release of [tallowsphere](https://github.com/aamirmanisa/tallowsphere/releases), verifies its sha256, and installs **both** `tallow` and `libtallow.a` — the compiler alone cannot link the programs it builds.
 
-**Platform truth:** linux-aarch64 is the only platform with a published build today. On anything else the installer names the asset it looked for and exits rather than installing something unverified; build from source in the meantime, which needs Rust 1.98.1, `clang` and a C/C++ toolchain.
+**Platform truth:** release [v1.7.3](https://github.com/aamirmanisa/tallowsphere/releases/tag/v1.7.3) publishes five archives, each with a `.sha256` and a `.sig`: linux-aarch64, linux-x86_64, macos-aarch64, macos-x86_64 and windows-x86_64 (a `.zip`) [release asset list, read 2026-12-14]. The x86_64 builds of v1.7.3 require AES-NI, AVX2 and PCLMULQDQ and stop with SIGILL on CPUs without them (tracked as CPU-1 in tallowsphere). On any other platform the installer names the asset it looked for and exits rather than installing something unverified; build from source, which needs Rust 1.98.1, `clang` and a C/C++ toolchain.
 
 `clang` is required at run time, not just build time: Tallow emits IR and asks `clang` to link it.
 
@@ -125,7 +125,7 @@ ok   tutorial/programs/01-hello.tl
 10 program(s), 0 failure(s)
 ```
 
-[measured 2026-11-25 · `tallow 1.7.2` · tutorial, example and script programs: 10 run, **1 failure** — `examples/scripts/wc.tl` counts 3 lines on the compiled plane and 2 in the interpreter for a two-line fixture, both exiting 0. Re-measured unchanged at 1.7.2. A second divergence found earlier is not covered by the harness at all: indexing a literal array-of-arrays prints the wrong element on the compiled plane (`[[10,20],[30,40]][1][0]` → 30 interpreted, 0 native). Both are 1.8 items; they are recorded under `conformance/findings/`, not `conformance/cases/` — a case asserts that the planes agree, and here they do not. The conformance suite itself is green on the same binary: `0 failure(s), 32 case(s) run, 2 skipped`]
+[re-measured 2026-12-14 against tallowsphere `main` (`b734017`): the literal array-of-arrays index (`[[10,20],[30,40]][1][0]`) now prints `30` on both planes and is promoted to `conformance/cases/65-nested-literal-index`. `examples/scripts/wc.tl` still fails on the compiled plane, now at build time (an invalid `&&` phi, finding PAR-4); the fix is tallowsphere #54, and with it the harness reports `10 program(s), 0 failure(s)`. The conformance suite (37 cases at that point) was green on the same engine with 35 run and 2 skipped; cases 66–73 (COE-2/3/4) need tallowsphere #65 and were measured against that branch, below]
 
 ## Read it
 
@@ -141,7 +141,7 @@ The specification is normative, in reading order:
 | [05 · Errors](spec/05-errors.md) | The error model and the code catalogue |
 | [06 · Standard library](spec/06-stdlib.md) | Declared surface and contracts |
 
-The error catalogue is enumerated, not illustrative: **176 distinct `E…` codes** [measured 2026-10-26, regenerated at `a8921c3`]. A diagnostic you cannot look up is a diagnostic you cannot fix.
+The error catalogue is enumerated, not illustrative: **206 distinct `E…` codes** [counted from `spec/generated.json`, engine `43a3ccf`, 2026-11-25; `tools/check_counts.py` fails CI when this number goes stale]. A diagnostic you cannot look up is a diagnostic you cannot fix.
 
 Most of `06-stdlib.md` is generated from the engine at a pinned commit — `spec/generated.json` records the sha and the date. `tools/check_drift.py` fails when regenerating against engine `main` changes the content, so prose and surface counts cannot drift apart quietly.
 
@@ -151,10 +151,10 @@ The conformance suite is the arbiter:
 
 ```console
 $ python3 conformance/run.py --tallow /path/to/tallow
-0 failure(s), 32 case(s) run, 2 skipped
+0 failure(s), 43 case(s) run, 2 skipped
 ```
 
-[measured 2026-11-25 · `tallow 1.7.2` installed CLI at `ebe15a7` · the two skipped cases exercise the opt-in `zk` and `fhe` surfaces; `--features zk,fhe` runs them]
+[measured 2026-12-14 · debug build of tallowsphere `fix/typecheck-strictness` (#65, stacked on #53) · the two skipped cases exercise the opt-in `zk` and `fhe` surfaces; `--features zk,fhe` runs them]
 
 Every case in `conformance/cases/` is a `.tl` program paired with the exact stdout and exit status the reference engine produced:
 
@@ -180,7 +180,7 @@ assets/         hero and diagram sources (SVG) plus the rendered PNGs
 spec/           the normative specification, in reading order
 tutorial/       six chapters plus tutorial/programs/ — every one runnable
 examples/       complete programs (fizzbuzz, optionals, enums, scripts/wc.tl, scripts/todo.tl)
-conformance/    cases/ (22 programs + recorded expectations), findings/, run.py
+conformance/    cases/ (45 programs + recorded expectations), findings/, run.py
 install/        install.sh and packaging notes
 tools/          generate.py — regenerates generated spec sections from the engine
 ```

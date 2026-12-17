@@ -3,13 +3,13 @@
 A specification that nobody tests is an opinion. This directory is the part of the repository
 that can disagree with the compiler.
 
-Thirty-three programs, each paired with a recorded expectation, each run on both execution
-planes. A case passes only when the interpreter **and** the compiler produce what the
+Every program in `cases/` is paired with a recorded expectation and run on both execution
+planes (`tools/check_counts.py` keeps the counts written below in step with the directory). A case passes only when the interpreter **and** the compiler produce what the
 expectation says — a plane that silently diverges fails the suite, not the user.
 
 ```console
 $ python3 conformance/run.py --tallow /path/to/tallow
-0 failure(s), 31 case(s) run, 2 skipped
+0 failure(s), 43 case(s) run, 2 skipped
 ```
 
 ## The pair
@@ -34,9 +34,11 @@ Optional keys narrow what a case needs from the binary:
 - `requires` — the engine feature this case needs (`zk`, `fhe`). Without the feature the case
   is **skipped**, and the refusal of the surface is covered by its own `runtime` case.
 - `requires_absent` — the inverse: assert the refusal when a build *does* have the feature.
+- `requires_env` — an environment variable the case needs (for example `TALLOW_SCOPE_REGISTER`
+  for a network case); without it the case is skipped and the skip is printed.
 
-`19 run · 2 skipped` on a default binary is those two feature cases. `--features zk,fhe` runs
-all twenty-one.
+The two skipped cases on a default binary are the two `requires` feature cases;
+`--features zk,fhe` runs them too.
 
 ## Refresh, and why it is the only honest way to record
 

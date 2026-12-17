@@ -23,7 +23,11 @@ Native tested pointer non-nullness. Conditions now dispatch on the expression
 (`truthy_of`): arrays by count, strings by first byte, other pointers by non-nullness
 (`tallowsphere` c1c1e1c-class change, register #122).
 
-## F-02 — closures are interpreter-only (findings/08-closures.tl)
+## F-02 — closures are interpreter-only — **FIXED** (now `cases/63-closure-direct-call.tl`, `cases/64-closures.tl`)
+
+Re-measured 2026-12-14 against tallowsphere `b734017`: `08-closures` prints `108`, `42` and
+`06-closure-direct-call` prints `42` on both planes, exit 0, so both are promoted to cases.
+The original record:
 
 ```
 native: error[E…] native build unavailable (call to unknown function …)
@@ -31,7 +35,7 @@ native: error[E…] native build unavailable (call to unknown function …)
 
 Function values and closures do not lower in the native backend; the build fails loudly
 rather than silently calling 0, which is the right failure mode, but it means a language
-feature has no native implementation. Status: open (engine register #124).
+feature has no native implementation. Status at the time: open (engine register #124).
 
 ## F-03 — non-exhaustive `match` (findings → now `cases/14`, `cases/15`) — **FIXED**
 
@@ -126,3 +130,13 @@ div(9, 3) match { Some(x) -> x None -> 0 }   codegen: "unsupported subject shape
 `None` takes the absent branch, and both planes agree. There is no `??` operator in the
 language at all — the earlier text in this file named one that never existed. Binding a
 `T?` to a `T` is rejected with `E0116` (#136).
+
+## F-05 — index into a literal array-of-arrays — **FIXED** (now `cases/65-nested-literal-index.tl`)
+
+```
+before (1.7.0):  interpreter  30      native  0      (exit 0, both)
+after (b734017): both planes  30
+```
+
+The compiled plane silently printed the wrong element. Fixed in tallowsphere (commits e8d49cb,
+14ce0f6); re-measured on both planes 2026-12-14 and promoted.

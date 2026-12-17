@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -20,10 +22,23 @@ CASES = Path(__file__).resolve().parent / "cases"
 PLANES = (("interpret", ["--interpret"]), ("native", ["--require-native"]))
 
 
+def _child_env() -> dict:
+    # A minimal environment, but PATH comes from the caller: a hard-coded
+    # "/usr/bin:/bin" hid any clang installed elsewhere (Homebrew, /opt, a CI
+    # toolchain), so every native case failed with "clang not found on PATH"
+    # even though the caller had one.
+    env = {"TALLOW_ALLOW_DIRECT": "1", "PATH": os.environ.get("PATH", "/usr/bin:/bin")}
+    # Network cases need a scope register that authorizes their loopback host;
+    # pass the caller's through (cases that need it declare "requires_env").
+    if os.environ.get("TALLOW_SCOPE_REGISTER"):
+        env["TALLOW_SCOPE_REGISTER"] = os.environ["TALLOW_SCOPE_REGISTER"]
+    return env
+
+
 def run_one(tallow: str, program: Path, plane_args: list[str]) -> dict:
     p = subprocess.run([tallow, "run", *plane_args, str(program)],
                        capture_output=True, text=True, timeout=120,
-                       env={"TALLOW_ALLOW_DIRECT": "1", "PATH": "/usr/bin:/bin"})
+                       env=_child_env())
     return {"stdout": p.stdout, "stderr": p.stderr, "exit": p.returncode}
 
 
@@ -60,6 +75,10 @@ def main() -> int:
     a = ap.parse_args()
 
     available = {f.strip() for f in a.features.split(",") if f.strip()}
+    # Say which compiler the native plane will find, so a report can be tied
+    # to the toolchain that produced it.
+    clang = shutil.which("clang", path=_child_env()["PATH"])
+    print(f"tallow: {a.tallow}\nclang:  {clang or 'not found on PATH'}\n")
     failures = 0
     skipped = 0
     ran = 0
@@ -77,6 +96,12 @@ def main() -> int:
         absent = meta.get("requires_absent")
         if absent and absent in available:
             # The case asserts the refusal of a surface this binary HAS.
+            skipped += 1
+            continue
+        env_needed = meta.get("requires_env")
+        if env_needed and not os.environ.get(env_needed):
+            # e.g. a network case that needs TALLOW_SCOPE_REGISTER; say so.
+            print(f"SKIP     {program.name}: needs ${env_needed}")
             skipped += 1
             continue
         planes = [(n, args) for n, args in PLANES
