@@ -9,7 +9,7 @@ expectation says — a plane that silently diverges fails the suite, not the use
 
 ```console
 $ python3 conformance/run.py --tallow /path/to/tallow
-0 failure(s), 43 case(s) run, 2 skipped
+0 failure(s), 44 case(s) run, 2 skipped
 ```
 
 ## The pair

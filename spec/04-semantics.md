@@ -223,21 +223,14 @@ Ordering inside a wave is the plan's input order, and `Mesh.plan` refuses a
 dependency cycle by naming its path (`a -> b -> a`), because "cycle" alone does
 not tell a reader which edge to cut.
 
-`Mesh.run`, `Mesh.plan` and `Mesh.replay` are declared in the standard library
-(`stdlib/mesh.tl`) and are **not implemented** in this build: executing a plan
-requires a worker pool that runs Tallow functions, and the interpreter does not
-provide one yet. A call refuses by name:
-
-```
-mesh.run: declared in stdlib/mesh.tl and NOT implemented in this build — executing
-a plan needs a worker pool that runs Tallow functions, which the interpreter does
-not provide yet; use the declaration for type checking only
-```
-
-An earlier revision of this section said the opposite in each direction — first that
-`Mesh.run` was not part of the revision and that an implementation MUST refuse it,
-then that it existed. Measured 2026-11-01: the declaration exists and the runtime
-refuses. The declaration is real, the executor is not.
+`Mesh.plan`, `Mesh.run` and `Mesh.replay` are declared in the standard library
+(`stdlib/mesh.tl`) and **implemented** in the reference engine: `Mesh.plan` and
+`Mesh.replay` are dispatched in `src/stdlib/mesh_exec.rs`, and `Mesh.run` is
+implemented in `src/interp.rs` (it needs the interpreter that owns the program's
+functions, executing each task on a worker thread via `crate::mesh::coordinator::Coordinator`).
+The earlier 2026-11-01 measurement recorded that the executor did not yet exist; that is
+no longer true as of engine `b9a0009`. (The older `MeshNode.*` dispatcher in
+`src/stdlib/mesh.rs` still carries an unused refusal branch for `plan`/`run`/`replay`.)
 
 ## 4.13 Name resolution: variables shadow modules
 

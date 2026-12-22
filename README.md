@@ -11,8 +11,8 @@
 <sub><a href="#learn-it">Learn it</a> &nbsp;·&nbsp; <a href="#read-it">Read the spec</a> &nbsp;·&nbsp; <a href="#verify-an-implementation">Verify an engine</a> &nbsp;·&nbsp; <a href="#install">Install</a> &nbsp;·&nbsp; <a href="#what-is-in-here">Repository map</a></sub>
 
 ![specification 00–06 · normative](https://img.shields.io/badge/specification-00%E2%80%9306%20normative-E39B3E?style=flat-square&labelColor=171513)
-![conformance 45 cases](https://img.shields.io/badge/conformance-45%20cases-E39B3E?style=flat-square&labelColor=171513)
-![error catalogue 206 codes](https://img.shields.io/badge/error%20catalogue-206%20codes-E39B3E?style=flat-square&labelColor=171513)
+![conformance 46 cases](https://img.shields.io/badge/conformance-46%20cases-E39B3E?style=flat-square&labelColor=171513)
+![error catalogue 207 codes](https://img.shields.io/badge/error%20catalogue-207%20codes-E39B3E?style=flat-square&labelColor=171513)
 ![licence CC BY 4.0 + MIT](https://img.shields.io/badge/licence-CC%20BY%204.0%20%2B%20MIT-6E675D?style=flat-square&labelColor=171513)
 [![spec freshness and conformance](https://github.com/aamirmanisa/Tallow-Language/actions/workflows/spec-freshness.yml/badge.svg)](https://github.com/aamirmanisa/Tallow-Language/actions/workflows/spec-freshness.yml)
 
@@ -141,7 +141,7 @@ The specification is normative, in reading order:
 | [05 · Errors](spec/05-errors.md) | The error model and the code catalogue |
 | [06 · Standard library](spec/06-stdlib.md) | Declared surface and contracts |
 
-The error catalogue is enumerated, not illustrative: **206 distinct `E…` codes** [counted from `spec/generated.json`, engine `43a3ccf`, 2026-11-25; `tools/check_counts.py` fails CI when this number goes stale]. A diagnostic you cannot look up is a diagnostic you cannot fix.
+The error catalogue is enumerated, not illustrative: **207 distinct `E…` codes** [counted from `spec/generated.json`, engine `c89daff`, 2026-12-22; `tools/check_counts.py` fails CI when this number goes stale]. A diagnostic you cannot look up is a diagnostic you cannot fix.
 
 Most of `06-stdlib.md` is generated from the engine at a pinned commit — `spec/generated.json` records the sha and the date. `tools/check_drift.py` fails when regenerating against engine `main` changes the content, so prose and surface counts cannot drift apart quietly.
 
@@ -151,7 +151,7 @@ The conformance suite is the arbiter:
 
 ```console
 $ python3 conformance/run.py --tallow /path/to/tallow
-0 failure(s), 43 case(s) run, 2 skipped
+0 failure(s), 44 case(s) run, 2 skipped
 ```
 
 [measured 2026-12-14 · debug build of tallowsphere `fix/typecheck-strictness` (#65, stacked on #53) · the two skipped cases exercise the opt-in `zk` and `fhe` surfaces; `--features zk,fhe` runs them]
@@ -180,7 +180,7 @@ assets/         hero and diagram sources (SVG) plus the rendered PNGs
 spec/           the normative specification, in reading order
 tutorial/       six chapters plus tutorial/programs/ — every one runnable
 examples/       complete programs (fizzbuzz, optionals, enums, scripts/wc.tl, scripts/todo.tl)
-conformance/    cases/ (45 programs + recorded expectations), findings/, run.py
+conformance/    cases/ (46 programs + recorded expectations), findings/, run.py
 install/        install.sh and packaging notes
 tools/          generate.py — regenerates generated spec sections from the engine
 ```

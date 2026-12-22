@@ -131,7 +131,7 @@ div(9, 3) match { Some(x) -> x None -> 0 }   codegen: "unsupported subject shape
 language at all — the earlier text in this file named one that never existed. Binding a
 `T?` to a `T` is rejected with `E0116` (#136).
 
-## F-05 — index into a literal array-of-arrays — **FIXED** (now `cases/65-nested-literal-index.tl`)
+## F-10 — index into a literal array-of-arrays (earlier labelled F-05) — **FIXED** (now `cases/65-nested-literal-index.tl`)
 
 ```
 before (1.7.0):  interpreter  30      native  0      (exit 0, both)

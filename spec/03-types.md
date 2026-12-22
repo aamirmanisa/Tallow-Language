@@ -104,11 +104,11 @@ type checker does not insert an implicit `Ok`.
 A function value has type `fn(T, U) -> R`. Closures are function values with captured
 environment; their type is the same `fn(...) -> R`.
 
-Portability note: the reference native backend represents a function value as one pointer
-called through the closure ABI `i64 (ptr env, args…)`, so a `fn(..)` binding is callable
-on both planes (F-05, fixed). What does not cross a call boundary is a *capturing*
-closure: its environment lives in the caller's frame and there is no slot for it in the
-value (F-07). Direct calls of a capturing closure do compile natively (F-06).
+Portability note: the reference native backend represents a function value as a `{code, env}` pair
+with a heap-allocated environment called through the closure ABI `i64 (ptr env, args…)`, so both
+non-capturing `fn(..)` bindings (F-05, fixed) and capturing closures crossing a call boundary
+(F-07, fixed in #127, `cases/19-closures-capture.tl`) run on both planes, as do direct calls of a
+capturing closure (`cases/63-closure-direct-call.tl`).
 
 A method declared in an `impl` block receives `self` as its first parameter and is called
 with dot syntax (`page.title`, `page.goto(url)`). A trait declares method signatures;
