@@ -129,7 +129,8 @@ Primary      = Literal | Ident | Path | "(" Expr ")"
 Block        = "{" { Statement } [ Expr ] "}" ;
 IfExpr       = "if" Expr Block [ "else" ( IfExpr | Block ) ] ;
 IfLet        = "if" "let" Pattern "=" Expr Block [ "else" Block ] ;
-MatchExpr    = Expr "match" "{" { Pattern "->" Expr } "}" ;
+MatchExpr    = Expr "match" "{" { Pattern "->" Expr } "}"
+              | "match" Expr "{" { Pattern "->" Expr } "}" ;
 ArrayLit     = "[" [ Expr { "," Expr } ] "]" ;
 StructLit    = Path "{" { Ident ":" Expr "," } "}" ;
 Closure      = "{" [ Ident ":" Type ] "->" Expr "}" ;
@@ -137,9 +138,11 @@ PostfixOp    = ( "." Ident | "." Ident "(" ArgList ")" | "[" Expr "]"
                | "?" | "as" Type | "await" ) ;
 ```
 
-`match` is **postfix**: the scrutinee precedes the keyword (`expr match { … }`), and arms
-use `->`, not `=>`. Closures are braces with an explicit parameter type and `->`
-(`{ x: i64 -> x * 2 }`); a closure with no parameters is `{ -> expr }`.
+`match` accepts both **postfix** (`expr match { … }`, when `{` immediately follows
+`match`) and **prefix** (`match expr { … }`) forms; both produce the same `Match` AST
+node. Arms use `->`, not `=>`, with an optional comma between arms. Closures are braces
+with an explicit parameter type and `->` (`{ x: i64 -> x * 2 }`); a closure with no
+parameters is `{ -> expr }`.
 
 ## 2.5 Operator precedence
 

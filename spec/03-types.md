@@ -78,9 +78,10 @@ Slices are the only sequence type; there is no fixed-size array type. `[]T` may 
 
   `Some(x)` binds the payload with the element type, `None` takes the absent branch; both
   arms must produce the same type. A `match` that has a `Some` arm and no `None` or
-  wildcard arm exits 1 when the value is absent. `if let` covers the single-arm form.
-- The `?` operator is for `Result`, not for optionals, and the language has no
-  nil-coalescing operator: `match` (or `if let`) is the read side.
+  wildcard arm emits **W0120** at check time and fails at runtime when the value is absent.
+  `if let` covers the single-arm form.
+- The `?` operator is for `Result<T>`, not for optionals (`expr?` on `T?` is **E0111**),
+  and the language has no nil-coalescing operator: `match` (or `if let`) is the read side.
 
 ## 3.4 Results
 
@@ -92,7 +93,8 @@ standard library, with three language-level affordances:
   `return Err(expr)`, so an explicit `return Err(..)` from a non-`Result` function is the
   same error: measured on 1.6.0, both spellings report
   `error[E0126]: bail requires the enclosing function to return Result<T>, found i64`.
-- The `?` postfix operator propagates: on `Err` it returns from the enclosing function with
+- The `?` postfix operator propagates on `Result<T>` (**E0111** on `T?` or any other
+  concrete non-`Result` type): on `Err` it returns from the enclosing function with
   that error; on `Ok` it yields the payload.
 - `match` on a `Result` uses variant patterns `Ok(x)` / `Err(e)`.
 

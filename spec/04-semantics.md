@@ -54,9 +54,11 @@ with a non-string operand is E0110. String assembly is usually written as interp
 
 ## 4.5 Optionals and Result propagation
 
-- `expr?` — if `expr` evaluates to `nil` (for `T?`) or `Err(e)` (for `Result<T>`), the
-  enclosing function returns immediately with that absence/error; otherwise the operator
-  yields the payload. The enclosing function's return type MUST be compatible.
+- `expr?` — requires `Result<T>` (applying `?` to `T?` or any other concrete non-`Result`
+  type is **E0111**; use `match` or `if let` for optionals). If `expr` evaluates to
+  `Err(e)`, the enclosing function returns immediately with that error; if `Ok(v)`, the
+  operator yields `v`. *(reference: verified in `src/typeck.rs`, `src/interp.rs`, and
+  `src/codegen.rs` — engine `c89daff`.)*
 - `bail expr` — evaluates `expr`, wraps it in `Err`, and returns from the enclosing
   function. The function MUST return a `Result`.
 - Comparison with `nil` is by presence, not by value: `f() == nil` is `false` for a present
@@ -97,8 +99,8 @@ runs at the end of each iteration's scope.
 
 ## 4.8 Match
 
-`scrutinee match { Pattern -> Expr … }` evaluates the scrutinee once and tests arms in
-source order. A pattern may be:
+`scrutinee match { Pattern -> Expr … }` (or prefix `match scrutinee { Pattern -> Expr … }`)
+evaluates the scrutinee once and tests arms in source order. A pattern may be:
 
 - a literal — including a bare integer, which matches an enum variant's discriminant
   (enums are integer-backed: `Color.Red match { 0 -> … }` is the supported form);
@@ -119,9 +121,13 @@ never through arithmetic or display. *(reference: measured on both planes — pr
 `Color.Green == 1` → `true`, `match { 1 -> … }` → the second arm.)*
 
 The first matching arm's expression is the value of the `match`. There is no fall-through
-and no implicit `_` arm: a scrutinee that matches nothing is a **runtime error**
-(`non-exhaustive match`, located at the `match`), not a compile-time rejection
-*(reference: verified)*. A `match` over an open set therefore MUST end with `_` if it is
+and no implicit `_` arm. At compile time, the type checker checks exhaustiveness for
+user-defined enums, `Result`, and `T?` and emits warning **W0120** naming the missing
+variant(s) (or **W0121** when the scrutinee's type is unknown and arms look like variants),
+rather than a hard error unless strict mode (`--deny-warnings`, §3.7) is enabled. At
+runtime, a scrutinee that matches nothing is a **runtime error** (`non-exhaustive match`
+in the interpreter; `@tallow_no_match` trap in native codegen) *(reference: verified on
+engine `c89daff`)*. A `match` over an open set therefore MUST end with `_` if it is
 reachable with an unmatched value.
 
 ## 4.9 Decorators and policy passes

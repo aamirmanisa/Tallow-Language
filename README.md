@@ -12,7 +12,7 @@
 
 ![specification 00–06 · normative](https://img.shields.io/badge/specification-00%E2%80%9306%20normative-E39B3E?style=flat-square&labelColor=171513)
 ![conformance 46 cases](https://img.shields.io/badge/conformance-46%20cases-E39B3E?style=flat-square&labelColor=171513)
-![error catalogue 207 codes](https://img.shields.io/badge/error%20catalogue-207%20codes-E39B3E?style=flat-square&labelColor=171513)
+![error catalogue 208 codes](https://img.shields.io/badge/error%20catalogue-208%20codes-E39B3E?style=flat-square&labelColor=171513)
 ![licence CC BY 4.0 + MIT](https://img.shields.io/badge/licence-CC%20BY%204.0%20%2B%20MIT-6E675D?style=flat-square&labelColor=171513)
 [![spec freshness and conformance](https://github.com/aamirmanisa/Tallow-Language/actions/workflows/spec-freshness.yml/badge.svg)](https://github.com/aamirmanisa/Tallow-Language/actions/workflows/spec-freshness.yml)
 
@@ -141,7 +141,7 @@ The specification is normative, in reading order:
 | [05 · Errors](spec/05-errors.md) | The error model and the code catalogue |
 | [06 · Standard library](spec/06-stdlib.md) | Declared surface and contracts |
 
-The error catalogue is enumerated, not illustrative: **207 distinct `E…` codes** [counted from `spec/generated.json`, engine `c89daff`, 2026-12-22; `tools/check_counts.py` fails CI when this number goes stale]. A diagnostic you cannot look up is a diagnostic you cannot fix.
+The error catalogue is enumerated, not illustrative: **208 distinct `E…` codes** [counted from `spec/generated.json`, engine `e6599bb`, 2026-12-22; `tools/check_counts.py` fails CI when this number goes stale]. A diagnostic you cannot look up is a diagnostic you cannot fix.
 
 Most of `06-stdlib.md` is generated from the engine at a pinned commit — `spec/generated.json` records the sha and the date. `tools/check_drift.py` fails when regenerating against engine `main` changes the content, so prose and surface counts cannot drift apart quietly.
 
