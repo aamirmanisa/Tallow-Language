@@ -60,7 +60,7 @@ def main() -> int:
         run_generate(engine, tmp_repo, current.get("generated", "2026-01-01"))
         fresh = json.loads((tmp_repo / "spec" / "generated.json").read_text())
 
-        counts = ("keywords", "tokens", "error_codes", "stdlib_modules", "stdlib_fns")
+        counts = ("keywords", "tokens", "error_codes", "warning_codes", "stdlib_modules", "stdlib_fns")
         differing = [k for k in counts if current.get(k) != fresh.get(k)]
         if differing:
             print("DRIFT: the engine surface changed and the spec was not regenerated")

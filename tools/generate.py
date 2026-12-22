@@ -92,6 +92,16 @@ def error_codes(engine: Path) -> list[tuple[str, str]]:
     return sorted(seen.items())
 
 
+def warning_codes(engine: Path) -> list[tuple[str, str]]:
+    """(code, emitting file) for non-fatal warning diagnostics (`W####`)."""
+    seen: dict[str, str] = {}
+    for path in sorted(glob.glob(str(engine / "src/**/*.rs"), recursive=True)):
+        text = Path(path).read_text(errors="ignore")
+        for m in re.finditer(r'"(W\d{4})"', text):
+            seen.setdefault(m.group(1), Path(path).name)
+    return sorted(seen.items())
+
+
 def clean_comment(body: str) -> str:
     """Normalise one comment line: drop box-drawing rules, collapse whitespace."""
     return re.sub(r"\s+", " ", body.replace("─", " ")).strip()
@@ -265,7 +275,7 @@ def write_lexical(out: Path, sha: str, date: str, kws, toks):
     (out / "01-lexical.md").write_text("\n".join(lines) + "\n")
 
 
-def write_errors(out: Path, sha: str, date: str, codes):
+def write_errors(out: Path, sha: str, date: str, codes, warnings):
     lines = [HEADER.format(sha=sha, date=date), "# 5. Error catalogue\n",
              f"Every diagnostic code the reference implementation emits ({len(codes)} codes), with the",
              "pass that raises it. The **code** is part of the specification — tooling may match on it.",
@@ -273,8 +283,14 @@ def write_errors(out: Path, sha: str, date: str, codes):
              "| Code | Emitted by |", "|---|---|"]
     for code, file in codes:
         lines.append(f"| `{code}` | `{file}` |")
+    lines += ["", "## Warnings\n",
+              f"Non-fatal warning diagnostics emitted by the reference implementation ({len(warnings)} warnings),",
+              "with the pass that emits each code.\n",
+              "| Code | Emitted by |", "|---|---|"]
+    for code, file in warnings:
+        lines.append(f"| `{code}` | `{file}` |")
     (out / "05-errors.md").write_text("\n".join(lines) + "\n")
-    return len(codes)
+    return len(codes), len(warnings)
 
 
 def write_stdlib(out: Path, sha: str, date: str, mods):
@@ -349,6 +365,7 @@ def main():
 
     kws, toks = keywords(engine), tokens(engine)
     codes = error_codes(engine)
+    warnings = warning_codes(engine)
     mods = stdlib(engine)
     parsed = sum(len(m["fns"]) for m in mods)
     raw = sum(m["raw"] for m in mods)
@@ -356,14 +373,15 @@ def main():
         short = [f"{m['module']} ({len(m['fns'])}/{m['raw']})" for m in mods if len(m["fns"]) != m["raw"]]
         raise SystemExit(f"stdlib index incomplete: parsed {parsed} of {raw} declarations — {', '.join(short)}")
     write_lexical(out, sha, date, kws, toks)
-    n_codes = write_errors(out, sha, date, codes)
+    n_codes, n_warnings = write_errors(out, sha, date, codes, warnings)
     n_mods, n_fns = write_stdlib(out, sha, date, mods)
 
     (repo / "spec" / "generated.json").write_text(json.dumps(
         {"engine_sha": full_sha, "generated": date, "keywords": len(kws), "tokens": len(toks),
-         "error_codes": n_codes, "stdlib_modules": n_mods, "stdlib_fns": n_fns}, indent=2))
+         "error_codes": n_codes, "warning_codes": n_warnings,
+         "stdlib_modules": n_mods, "stdlib_fns": n_fns}, indent=2))
     print(f"engine {sha}: {len(kws)} keywords, {len(toks)} tokens, {n_codes} error codes, "
-          f"{n_mods} stdlib modules / {n_fns} functions")
+          f"{n_warnings} warnings, {n_mods} stdlib modules / {n_fns} functions")
 
 
 if __name__ == "__main__":
