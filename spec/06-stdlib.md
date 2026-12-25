@@ -2406,6 +2406,7 @@ fn write_bytes(path: String, data: Bytes) -> Result<()>
 fn append_file(path: String, content: String) -> Result<()>
 fn copy_range(src: String, dst: String, offset: i64, len: i64) -> Result<()>
 fn set_mtime(path: String, epoch_secs: i64) -> Result<()>
+fn chmod(path: String, mode: i64) -> Result<()>
 fn create_file(path: String) -> Result<()>
 fn delete_file(path: String) -> Result<()>
 fn exists(path: String) -> bool
@@ -2431,6 +2432,7 @@ fn temp_dir() -> Result<String>
 - `append_file` — Append string to file native: appends content to end of file
 - `copy_range` — Copy a byte range of one file onto the end of another native: appends len bytes of src from offset to dst; a short read is an error
 - `set_mtime` — Set a file's modification time native: epoch seconds; fails on a missing file
+- `chmod` — Set a file's permission bits native: Unix mode as an integer (0o600 = 384), range 0..=0o7777; Unix only, errors elsewhere. Companion to `set_mtime` for copy paths that write bytes directly and restore metadata explicitly
 - `create_file` — Create a new file (error if exists) native: creates empty file
 - `delete_file` — Delete a file native: removes file at path
 - `exists` — Check if path exists native: returns true if path exists
