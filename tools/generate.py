@@ -84,7 +84,7 @@ def error_codes(engine: Path) -> list[tuple[str, str]]:
     — the code and the pass that emits it — and the prose shows a real message taken
     from a real run.
     """
-    _skip = {"tests.rs", "docs_examples.rs", "doctest_cmd.rs"}
+    _skip = {"tests.rs", "docs_examples.rs", "doctest_cmd.rs", "error_explain.rs"}
     seen: dict[str, set[str]] = {}
     for path in sorted(glob.glob(str(engine / "src/**/*.rs"), recursive=True)):
         name = Path(path).name
@@ -98,7 +98,7 @@ def error_codes(engine: Path) -> list[tuple[str, str]]:
 
 def warning_codes(engine: Path) -> list[tuple[str, str]]:
     """(code, emitting file(s)) for non-fatal warning diagnostics (`W####`)."""
-    _skip = {"tests.rs", "docs_examples.rs", "doctest_cmd.rs"}
+    _skip = {"tests.rs", "docs_examples.rs", "doctest_cmd.rs", "error_explain.rs"}
     seen: dict[str, set[str]] = {}
     for path in sorted(glob.glob(str(engine / "src/**/*.rs"), recursive=True)):
         name = Path(path).name
