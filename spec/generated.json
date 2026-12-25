@@ -1,10 +1,10 @@
 {
-  "engine_sha": "e8f0cca5e491c08e96bd4e9646a993001230e66e",
+  "engine_sha": "acee26b2e340f937313af936e3b2eba60dffdf52",
   "generated": "2026-12-25",
   "keywords": 36,
   "tokens": 51,
   "error_codes": 208,
   "warning_codes": 63,
   "stdlib_modules": 93,
-  "stdlib_fns": 1226
+  "stdlib_fns": 1227
 }
