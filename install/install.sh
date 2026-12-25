@@ -15,7 +15,8 @@
 #
 # While no release exists, this script says which asset it looked for and exits
 # 2 — it never installs bytes it could not fetch and verify.
-set -euo pipefail
+set -eu
+(set -o pipefail) 2>/dev/null && set -o pipefail
 
 VERSION="${TALLOW_VERSION:-}"
 PREFIX="${PREFIX:-$HOME/.local}"
@@ -38,7 +39,7 @@ done
 # literal version here is how this script came to advertise "latest" while
 # installing 1.1.1 three releases after it stopped being current — and after the
 # tag it named had no assets at all.
-if [ -z "$VERSION" ]; then
+if [ -z "$VERSION" ] && [ -z "$FROM" ]; then
     _api="https://api.github.com/repos/$REPO/releases/latest"
     VERSION="$(curl -fsSL "$_api" 2>/dev/null \
         | sed -n 's/.*"tag_name"[[:space:]]*:[[:space:]]*"v\{0,1\}\([^"]*\)".*/\1/p' \

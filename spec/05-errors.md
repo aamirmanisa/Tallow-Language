@@ -11,21 +11,21 @@ The **message** is not: it is assembled at runtime and may be reworded in any re
 | Code | Emitted by |
 |---|---|
 | `E0001` | `parser.rs` |
-| `E0100` | `docs_examples.rs` |
+| `E0100` | `legal_pass.rs` |
 | `E0101` | `legal_pass.rs` |
 | `E0102` | `legal_pass.rs` |
-| `E0103` | `legal_pass.rs` |
-| `E0104` | `legal_pass.rs` |
-| `E0105` | `legal_pass.rs` |
-| `E0106` | `legal_pass.rs` |
+| `E0103` | `legal_pass.rs, typeck.rs` |
+| `E0104` | `legal_pass.rs, typeck.rs` |
+| `E0105` | `legal_pass.rs, typeck.rs` |
+| `E0106` | `legal_pass.rs, typeck.rs` |
 | `E0107` | `legal_pass.rs` |
 | `E0108` | `legal_pass.rs` |
 | `E0109` | `legal_pass.rs` |
 | `E0110` | `typeck.rs` |
 | `E0111` | `typeck.rs` |
-| `E0112` | `legal_pass.rs` |
-| `E0113` | `legal_pass.rs` |
-| `E0114` | `legal_pass.rs` |
+| `E0112` | `legal_pass.rs, legal_propagation.rs` |
+| `E0113` | `legal_pass.rs, legal_propagation.rs` |
+| `E0114` | `legal_pass.rs, legal_propagation.rs` |
 | `E0115` | `typeck.rs` |
 | `E0116` | `typeck.rs` |
 | `E0117` | `typeck.rs` |
@@ -50,16 +50,16 @@ The **message** is not: it is assembled at runtime and may be reworded in any re
 | `E0149` | `main.rs` |
 | `E0150` | `typeck.rs` |
 | `E0151` | `typeck.rs` |
-| `E0152` | `doctest_cmd.rs` |
-| `E0153` | `doctest_cmd.rs` |
+| `E0152` | `typeck.rs` |
+| `E0153` | `main.rs` |
 | `E0154` | `main.rs` |
 | `E0160` | `stealth_pass.rs` |
 | `E0161` | `stealth_pass.rs` |
 | `E0162` | `stealth_pass.rs` |
 | `E0163` | `stealth_pass.rs` |
 | `E0164` | `stealth_pass.rs` |
-| `E0200` | `error.rs` |
-| `E0201` | `error.rs` |
+| `E0200` | `error.rs, privacy_pass.rs, typeck.rs` |
+| `E0201` | `error.rs, privacy_pass.rs, typeck.rs` |
 | `E0202` | `typeck.rs` |
 | `E0203` | `typeck.rs` |
 | `E0300` | `agent_pass.rs` |
@@ -72,7 +72,7 @@ The **message** is not: it is assembled at runtime and may be reworded in any re
 | `E0400` | `typeck.rs` |
 | `E0401` | `typeck.rs` |
 | `E0402` | `typeck.rs` |
-| `E0500` | `dp_pass.rs` |
+| `E0500` | `dp_pass.rs, typeck.rs` |
 | `E0501` | `dp_pass.rs` |
 | `E0502` | `consent_pass.rs` |
 | `E0504` | `consent_pass.rs` |
@@ -102,8 +102,8 @@ The **message** is not: it is assembled at runtime and may be reworded in any re
 | `E0802` | `constitution_pass.rs` |
 | `E0804` | `constitution_pass.rs` |
 | `E0805` | `constitution_pass.rs` |
-| `E0900` | `agent_safety_pass.rs` |
-| `E0950` | `agent_safety_pass.rs` |
+| `E0900` | `agent_safety_pass.rs, opsec_pass.rs` |
+| `E0950` | `agent_safety_pass.rs, typeck.rs` |
 | `E1000` | `identity_pass.rs` |
 | `E1001` | `identity_pass.rs` |
 | `E1002` | `identity_pass.rs` |
@@ -148,7 +148,7 @@ The **message** is not: it is assembled at runtime and may be reworded in any re
 | `E2100` | `safety_pass.rs` |
 | `E2101` | `safety_pass.rs` |
 | `E2102` | `safety_pass.rs` |
-| `E2200` | `sast_pass.rs` |
+| `E2200` | `sast_pass.rs, supply_chain.rs` |
 | `E2201` | `sast_pass.rs` |
 | `E2202` | `sast_pass.rs` |
 | `E2203` | `sast_pass.rs` |
@@ -156,7 +156,7 @@ The **message** is not: it is assembled at runtime and may be reworded in any re
 | `E2205` | `sast_pass.rs` |
 | `E2300` | `detection_pass.rs` |
 | `E2400` | `otel_pass.rs` |
-| `E2500` | `sandbox_pass.rs` |
+| `E2500` | `sandbox_pass.rs, typeck.rs` |
 | `E2600` | `safety_pass.rs` |
 | `E2601` | `safety_pass.rs` |
 | `E2603` | `safety_pass.rs` |
@@ -167,20 +167,20 @@ The **message** is not: it is assembled at runtime and may be reworded in any re
 | `E5002` | `opsec_gates.rs` |
 | `E5003` | `opsec_gates.rs` |
 | `E5004` | `opsec_gates.rs` |
-| `E5005` | `fingerprint_policy_pass.rs` |
+| `E5005` | `fingerprint_policy_pass.rs, opsec_gates.rs` |
 | `E5100` | `fingerprint_policy_pass.rs` |
 | `E5101` | `fingerprint_policy_pass.rs` |
 | `E5102` | `fingerprint_policy_pass.rs` |
 | `E5103` | `fingerprint_policy_pass.rs` |
 | `E5104` | `fingerprint_policy_pass.rs` |
-| `E6001` | `tier_gate.rs` |
-| `E6002` | `tier_gate.rs` |
-| `E6003` | `tier_gate.rs` |
-| `E6005` | `tier_gate.rs` |
+| `E6001` | `tier_gate.rs, tier_gate_pass.rs` |
+| `E6002` | `tier_gate.rs, tier_gate_pass.rs` |
+| `E6003` | `tier_gate.rs, tier_gate_pass.rs` |
+| `E6005` | `tier_gate.rs, tier_gate_pass.rs` |
 | `E7001` | `schema.rs` |
-| `E7002` | `bundle.rs` |
-| `E7003` | `schema.rs` |
-| `E7004` | `schema.rs` |
+| `E7002` | `bundle.rs, schema.rs, scopes.rs` |
+| `E7003` | `schema.rs, scopes.rs` |
+| `E7004` | `schema.rs, scopes.rs` |
 | `E7005` | `schema.rs` |
 | `E7006` | `schema.rs` |
 | `E7007` | `schema.rs` |
@@ -217,16 +217,15 @@ The **message** is not: it is assembled at runtime and may be reworded in any re
 | `E7057` | `migrate.rs` |
 | `E7058` | `migrate.rs` |
 | `E7059` | `migrate.rs` |
-| `E7101` | `znism.rs` |
+| `E7101` | `lint.rs, znism.rs` |
 
 ## Warnings
 
-Non-fatal warning diagnostics emitted by the reference implementation (63 warnings),
+Non-fatal warning diagnostics emitted by the reference implementation (62 warnings),
 with the pass that emits each code.
 
 | Code | Emitted by |
 |---|---|
-| `W0100` | `tests.rs` |
 | `W0101` | `typeck.rs` |
 | `W0102` | `typeck.rs` |
 | `W0103` | `typeck.rs` |
@@ -250,7 +249,7 @@ with the pass that emits each code.
 | `W0960` | `circumvention_pass.rs` |
 | `W1100` | `sandbox_pass.rs` |
 | `W1101` | `sandbox_pass.rs` |
-| `W1200` | `consttime_pass.rs` |
+| `W1200` | `consttime_pass.rs, lineage_pass.rs` |
 | `W1201` | `consttime_pass.rs` |
 | `W1300` | `contract_pass.rs` |
 | `W1400` | `ai_act_pass.rs` |
@@ -273,19 +272,19 @@ with the pass that emits each code.
 | `W2500` | `sandbox_pass.rs` |
 | `W2700` | `crypto_policy_pass.rs` |
 | `W2800` | `pec_pass.rs` |
-| `W5001` | `fingerprint_policy_pass.rs` |
+| `W5001` | `fingerprint_policy_pass.rs, opsec_gates.rs` |
 | `W5100` | `fingerprint_policy_pass.rs` |
-| `W6001` | `tier_gate.rs` |
-| `W7101` | `znism.rs` |
+| `W6001` | `tier_gate.rs, tier_gate_pass.rs` |
+| `W7101` | `lint.rs, znism.rs` |
 | `W7102` | `lint.rs` |
 | `W7103` | `lint.rs` |
 | `W7104` | `lint.rs` |
 | `W7105` | `lint.rs` |
 | `W7106` | `lint.rs` |
 | `W7107` | `lint.rs` |
-| `W7201` | `znism.rs` |
-| `W7202` | `znism.rs` |
-| `W7203` | `znism.rs` |
+| `W7201` | `lint.rs, znism.rs` |
+| `W7202` | `lint.rs, znism.rs` |
+| `W7203` | `lint.rs, znism.rs` |
 | `W7301` | `lint.rs` |
 | `W7302` | `lint.rs` |
 | `W7303` | `lint.rs` |

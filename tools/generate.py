@@ -84,22 +84,30 @@ def error_codes(engine: Path) -> list[tuple[str, str]]:
     — the code and the pass that emits it — and the prose shows a real message taken
     from a real run.
     """
-    seen: dict[str, str] = {}
+    _skip = {"tests.rs", "docs_examples.rs", "doctest_cmd.rs"}
+    seen: dict[str, set[str]] = {}
     for path in sorted(glob.glob(str(engine / "src/**/*.rs"), recursive=True)):
+        name = Path(path).name
+        if name in _skip or name.endswith("_tests.rs"):
+            continue
         text = Path(path).read_text(errors="ignore")
         for m in re.finditer(r'"(E\d{4})"', text):
-            seen.setdefault(m.group(1), Path(path).name)
-    return sorted(seen.items())
+            seen.setdefault(m.group(1), set()).add(name)
+    return [(code, ", ".join(sorted(files))) for code, files in sorted(seen.items())]
 
 
 def warning_codes(engine: Path) -> list[tuple[str, str]]:
-    """(code, emitting file) for non-fatal warning diagnostics (`W####`)."""
-    seen: dict[str, str] = {}
+    """(code, emitting file(s)) for non-fatal warning diagnostics (`W####`)."""
+    _skip = {"tests.rs", "docs_examples.rs", "doctest_cmd.rs"}
+    seen: dict[str, set[str]] = {}
     for path in sorted(glob.glob(str(engine / "src/**/*.rs"), recursive=True)):
+        name = Path(path).name
+        if name in _skip or name.endswith("_tests.rs"):
+            continue
         text = Path(path).read_text(errors="ignore")
         for m in re.finditer(r'"(W\d{4})"', text):
-            seen.setdefault(m.group(1), Path(path).name)
-    return sorted(seen.items())
+            seen.setdefault(m.group(1), set()).add(name)
+    return [(code, ", ".join(sorted(files))) for code, files in sorted(seen.items())]
 
 
 def clean_comment(body: str) -> str:
