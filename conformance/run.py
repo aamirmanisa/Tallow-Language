@@ -79,8 +79,8 @@ def agrees(expect: dict, got: dict) -> tuple[bool, str]:
 def expectation(result: dict, meta: dict) -> dict:
     if result["exit"] == 0:
         return {"kind": "accept", "stdout": result["stdout"]}
-    if meta.get("kind") == "runtime" and meta.get("message"):
-        if not isinstance(meta["message"], str) or not meta["message"].strip():
+    if meta.get("kind") == "runtime":
+        if not isinstance(meta.get("message"), str) or not meta["message"].strip():
             raise ValueError("invalid runtime message, refresh refused")
         if meta["message"] not in result["stderr"]:
             raise ValueError("runtime diagnostic changed, refresh refused")

@@ -152,6 +152,15 @@ class RunnerTests(unittest.TestCase):
             with self.subTest(wrong=wrong):
                 self.assertEqual(self.invoke(outcomes=[good, dict(good, stderr=wrong)]), 1)
 
+    def test_refresh_cannot_reclassify_invalid_runtime_metadata(self):
+        error = dict(exit=1, stdout="", stderr="error[E0117]: type mismatch")
+        for fields in ({}, {"message": ""}, {"message": None}, {"message": False}):
+            with self.subTest(fields=fields):
+                self.meta.write_text(json.dumps({"kind": "runtime", **fields}))
+                before = self.meta.read_bytes()
+                self.assertEqual(self.invoke("--refresh", outcomes=[error] * 2), 1)
+                self.assertEqual(self.meta.read_bytes(), before)
+
     def test_refresh_refuses_blank_runtime_message(self):
         self.meta.write_text('{"kind":"runtime","message":"  "}')
         before = self.meta.read_bytes()
