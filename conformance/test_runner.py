@@ -40,6 +40,17 @@ class RunnerTests(unittest.TestCase):
 
     calls = 2
 
+    def test_duplicate_metadata_keys_fail_before_execution(self):
+        self.calls = 0
+        for args in ((), ("--refresh",)):
+            for fields in ('"planes":["native"],"planes":["interpret"]',
+                           '"kind":"reject","kind":"accept","stdout":"ok"'):
+                with self.subTest(args=args, fields=fields):
+                    raw = "{" + fields + "}"
+                    self.meta.write_text(raw)
+                    self.assertEqual(self.invoke(*args), 1)
+                    self.assertEqual(self.meta.read_text(), raw)
+
     def test_default(self):
         self.assertEqual(self.invoke(), 0)
 

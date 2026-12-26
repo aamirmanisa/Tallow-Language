@@ -93,6 +93,15 @@ def expectation(result: dict, meta: dict) -> dict:
     return {"kind": "reject", "code": code.group()}
 
 
+def unique_fields(pairs: list[tuple[str, object]]) -> dict:
+    fields = {}
+    for key, value in pairs:
+        if key in fields:
+            raise ValueError(f"duplicate JSON field: {key!r}")
+        fields[key] = value
+    return fields
+
+
 def save(path: Path, data: dict) -> None:
     with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as f:
         tmp = Path(f.name)
@@ -133,7 +142,7 @@ def main() -> int:
                     raise ValueError("no expectation (run --refresh)")
                 meta = {}
             else:
-                meta = json.loads(meta_path.read_text())
+                meta = json.loads(meta_path.read_text(), object_pairs_hook=unique_fields)
             if not isinstance(meta, dict):
                 raise ValueError("expected a JSON object")
             names = [name for name, _ in PLANES]
