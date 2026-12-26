@@ -58,7 +58,7 @@ Three ideas carry the entire language:
 
 - **Two planes, one meaning.** Every program runs in the interpreter (`tallow run --interpret`) *and* compiles to a native binary (`tallow build`). The conformance suite requires both planes to agree on stdout, stderr, and exit status.
 - **Errors are values.** `Result<T>` is a first-class type, `match` uses thin arrows (`->`) and must be exhaustive, and silently discarding a `Result` is a compiler diagnostic.
-- **The standard library is the framework.** `browser`, `http`, `db`, `fs`, `json`, `csv`, and `crypto` are built right into the language (**93 modules, 1,229 functions**) instead of scattered across third-party packages.
+- **The standard library is the framework.** `browser`, `http`, `db`, `fs`, `json`, `csv`, and `crypto` are built right into the language (**93 modules, 1,249 functions**) instead of scattered across third-party packages.
 
 ```mermaid
 flowchart LR
@@ -129,7 +129,7 @@ ok   tutorial/programs/01-hello.tl
 | [03 · Types](spec/03-types.md) | Type system, inference, optionals, results |
 | [04 · Semantics](spec/04-semantics.md) | Evaluation order, scoping, mutation, `match` |
 | [05 · Errors](spec/05-errors.md) | Error model, **208 `E…` error codes**, and **62 `W…` warnings** |
-| [06 · Standard library](spec/06-stdlib.md) | Declared surface (**93 modules, 1,229 functions**) |
+| [06 · Standard library](spec/06-stdlib.md) | Declared surface (**93 modules, 1,249 functions**) |
 
 `tools/check_counts.py` and `tools/check_drift.py` run in CI so counts and generated stdlib docs stay locked to the pinned engine commit in `spec/generated.json`.
 
