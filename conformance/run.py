@@ -44,6 +44,9 @@ def run_one(tallow: str, program: Path, plane_args: list[str]) -> dict:
     return {"stdout": p.stdout, "stderr": p.stderr, "exit": p.returncode}
 
 
+DIAGNOSTIC_CODE = re.compile(r"\bE[0-9]{4}\b")
+
+
 def agrees(expect: dict, got: dict) -> tuple[bool, str]:
     kind = expect["kind"]
     if kind == "accept":
@@ -55,13 +58,19 @@ def agrees(expect: dict, got: dict) -> tuple[bool, str]:
     if kind == "reject":
         if got["exit"] == 0:
             return False, "accepted, but the suite expects a diagnostic"
-        if expect.get("code") and expect["code"] not in got["stderr"]:
+        code = expect.get("code")
+        if not isinstance(code, str) or not DIAGNOSTIC_CODE.fullmatch(code):
+            return False, "reject expectation requires an E#### diagnostic code"
+        if code not in DIAGNOSTIC_CODE.findall(got["stderr"]):
             return False, f"missing {expect['code']} in diagnostics"
         return True, ""
     if kind == "runtime":
         if got["exit"] == 0:
             return False, "ran, but the suite expects a runtime error"
-        if expect.get("message") and expect["message"] not in got["stderr"]:
+        message = expect.get("message")
+        if not isinstance(message, str) or not message.strip():
+            return False, "runtime expectation requires a nonblank diagnostic message"
+        if message not in got["stderr"]:
             return False, f"missing {expect['message']!r} in stderr"
         return True, ""
     raise ValueError(f"unknown kind {kind}")
@@ -71,12 +80,14 @@ def expectation(result: dict, meta: dict) -> dict:
     if result["exit"] == 0:
         return {"kind": "accept", "stdout": result["stdout"]}
     if meta.get("kind") == "runtime" and meta.get("message"):
+        if not isinstance(meta["message"], str) or not meta["message"].strip():
+            raise ValueError("invalid runtime message, refresh refused")
         if meta["message"] not in result["stderr"]:
             raise ValueError("runtime diagnostic changed, refresh refused")
         return {"kind": "runtime", "message": meta["message"]}
     if "non-exhaustive match" in result["stderr"]:
         return {"kind": "runtime", "message": "non-exhaustive match"}
-    code = re.search(r"\bE\d{4}\b", result["stderr"])
+    code = DIAGNOSTIC_CODE.search(result["stderr"])
     if not code:
         raise ValueError("unrecognized failure, refresh refused")
     return {"kind": "reject", "code": code.group()}
