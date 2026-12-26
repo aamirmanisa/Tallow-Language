@@ -44,6 +44,9 @@ def run_one(tallow: str, program: Path, plane_args: list[str]) -> dict:
     return {"stdout": p.stdout, "stderr": p.stderr, "exit": p.returncode}
 
 
+DIAGNOSTIC_CODE = re.compile(r"\bE[0-9]{4}\b")
+
+
 def agrees(expect: dict, got: dict) -> tuple[bool, str]:
     kind = expect["kind"]
     if kind == "accept":
@@ -55,13 +58,19 @@ def agrees(expect: dict, got: dict) -> tuple[bool, str]:
     if kind == "reject":
         if got["exit"] == 0:
             return False, "accepted, but the suite expects a diagnostic"
-        if expect.get("code") and expect["code"] not in got["stderr"]:
+        code = expect.get("code")
+        if not isinstance(code, str) or not DIAGNOSTIC_CODE.fullmatch(code):
+            return False, "reject expectation requires an E#### diagnostic code"
+        if code not in DIAGNOSTIC_CODE.findall(got["stderr"]):
             return False, f"missing {expect['code']} in diagnostics"
         return True, ""
     if kind == "runtime":
         if got["exit"] == 0:
             return False, "ran, but the suite expects a runtime error"
-        if expect.get("message") and expect["message"] not in got["stderr"]:
+        message = expect.get("message")
+        if not isinstance(message, str) or not message.strip():
+            return False, "runtime expectation requires a nonblank diagnostic message"
+        if message not in got["stderr"]:
             return False, f"missing {expect['message']!r} in stderr"
         return True, ""
     raise ValueError(f"unknown kind {kind}")
@@ -70,16 +79,27 @@ def agrees(expect: dict, got: dict) -> tuple[bool, str]:
 def expectation(result: dict, meta: dict) -> dict:
     if result["exit"] == 0:
         return {"kind": "accept", "stdout": result["stdout"]}
-    if meta.get("kind") == "runtime" and meta.get("message"):
+    if meta.get("kind") == "runtime":
+        if not isinstance(meta.get("message"), str) or not meta["message"].strip():
+            raise ValueError("invalid runtime message, refresh refused")
         if meta["message"] not in result["stderr"]:
             raise ValueError("runtime diagnostic changed, refresh refused")
         return {"kind": "runtime", "message": meta["message"]}
     if "non-exhaustive match" in result["stderr"]:
         return {"kind": "runtime", "message": "non-exhaustive match"}
-    code = re.search(r"\bE\d{4}\b", result["stderr"])
+    code = DIAGNOSTIC_CODE.search(result["stderr"])
     if not code:
         raise ValueError("unrecognized failure, refresh refused")
     return {"kind": "reject", "code": code.group()}
+
+
+def unique_fields(pairs: list[tuple[str, object]]) -> dict:
+    fields = {}
+    for key, value in pairs:
+        if key in fields:
+            raise ValueError(f"duplicate JSON field: {key!r}")
+        fields[key] = value
+    return fields
 
 
 def save(path: Path, data: dict) -> None:
@@ -112,6 +132,7 @@ def main() -> int:
     skipped = 0
     ran = 0
     executions = 0
+    pending = []
     for program in sorted(CASES.glob("*.tl")):
         if a.only and a.only not in program.name:
             continue
@@ -122,7 +143,7 @@ def main() -> int:
                     raise ValueError("no expectation (run --refresh)")
                 meta = {}
             else:
-                meta = json.loads(meta_path.read_text())
+                meta = json.loads(meta_path.read_text(), object_pairs_hook=unique_fields)
             if not isinstance(meta, dict):
                 raise ValueError("expected a JSON object")
             names = [name for name, _ in PLANES]
@@ -161,8 +182,7 @@ def main() -> int:
                         raise ValueError("planes disagree, refresh refused")
                 preserved = {k: v for k, v in meta.items()
                              if k not in ("kind", "stdout", "code", "message")}
-                save(meta_path, {**preserved, **expect})
-                print(f"refreshed {program.name}: {expect}")
+                pending.append((program, meta_path, {**preserved, **expect}))
                 continue
 
             for name, got in results.items():
@@ -176,6 +196,16 @@ def main() -> int:
     if executions == 0 and not failures:
         print("FAIL     no executions for selected cases")
         failures += 1
+    # Validate the entire selection before replacing any expectation.
+    if not failures:
+        for program, meta_path, data in pending:
+            try:
+                save(meta_path, data)
+            except OSError as error:
+                print(f"FAIL     {program.name}: {error}")
+                failures += 1
+                break
+            print(f"refreshed {program.name}: {data}")
     print(f"Execution count: {executions}")
     print(f"\n{failures} failure(s), {ran} case(s) run, {skipped} skipped")
     return 1 if failures else 0
