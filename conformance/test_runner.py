@@ -121,3 +121,29 @@ class RunnerTests(unittest.TestCase):
             self.assertEqual(self.invoke("--refresh"), 1)
         self.assertEqual(self.meta.read_bytes(), before)
         self.assertEqual(len(list(self.root.iterdir())), 2)
+
+    def test_failure_requires_diagnostic_evidence(self):
+        unrelated = dict(exit=1, stdout="", stderr="compiler unavailable")
+        for kind, key in (("reject", "code"), ("runtime", "message")):
+            for value in (None, "", "  "):
+                with self.subTest(kind=kind, value=value):
+                    meta = {"kind": kind}
+                    if value is not None:
+                        meta[key] = value
+                    self.meta.write_text(json.dumps(meta))
+                    self.assertEqual(self.invoke(outcomes=[unrelated] * 2), 1)
+
+    def test_diagnostic_code_boundaries(self):
+        self.meta.write_text('{"kind":"reject","code":"E0117"}')
+        good = dict(exit=1, stdout="", stderr="error[E0117]: type mismatch")
+        self.assertEqual(self.invoke(outcomes=[good] * 2), 0)
+        for wrong in ("E01170", "OTHER_E0117", "E0117a"):
+            with self.subTest(wrong=wrong):
+                self.assertEqual(self.invoke(outcomes=[good, dict(good, stderr=wrong)]), 1)
+
+    def test_refresh_refuses_blank_runtime_message(self):
+        self.meta.write_text('{"kind":"runtime","message":"  "}')
+        before = self.meta.read_bytes()
+        error = dict(exit=1, stdout="", stderr="compiler  unavailable")
+        self.assertEqual(self.invoke("--refresh", outcomes=[error] * 2), 1)
+        self.assertEqual(self.meta.read_bytes(), before)
