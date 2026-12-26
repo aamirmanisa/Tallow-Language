@@ -175,3 +175,12 @@ class RunnerTests(unittest.TestCase):
         changed = dict(OK, stdout="changed")
         self.assertEqual(self.invoke("--refresh", outcomes=[changed] * 2), 1)
         self.assertEqual(self.meta.read_bytes(), before)
+
+    def test_successful_batch_refresh_keeps_each_case_output(self):
+        self.calls = 4
+        second = self.root / "b.json"
+        second.with_suffix(".tl").touch()
+        outputs = [dict(OK, stdout=value) for value in ("one", "one", "two", "two")]
+        self.assertEqual(self.invoke("--refresh", outcomes=outputs), 0)
+        for path, value in ((self.meta, "one"), (second, "two")):
+            self.assertEqual(json.loads(path.read_text()), {"kind": "accept", "stdout": value})
