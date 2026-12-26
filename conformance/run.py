@@ -132,6 +132,7 @@ def main() -> int:
     skipped = 0
     ran = 0
     executions = 0
+    pending = []
     for program in sorted(CASES.glob("*.tl")):
         if a.only and a.only not in program.name:
             continue
@@ -181,8 +182,7 @@ def main() -> int:
                         raise ValueError("planes disagree, refresh refused")
                 preserved = {k: v for k, v in meta.items()
                              if k not in ("kind", "stdout", "code", "message")}
-                save(meta_path, {**preserved, **expect})
-                print(f"refreshed {program.name}: {expect}")
+                pending.append((program, meta_path, {**preserved, **expect}))
                 continue
 
             for name, got in results.items():
@@ -196,6 +196,16 @@ def main() -> int:
     if executions == 0 and not failures:
         print("FAIL     no executions for selected cases")
         failures += 1
+    # Validate the entire selection before replacing any expectation.
+    if not failures:
+        for program, meta_path, data in pending:
+            try:
+                save(meta_path, data)
+            except OSError as error:
+                print(f"FAIL     {program.name}: {error}")
+                failures += 1
+                break
+            print(f"refreshed {program.name}: {data}")
     print(f"Execution count: {executions}")
     print(f"\n{failures} failure(s), {ran} case(s) run, {skipped} skipped")
     return 1 if failures else 0
