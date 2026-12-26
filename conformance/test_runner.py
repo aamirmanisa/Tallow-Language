@@ -167,3 +167,11 @@ class RunnerTests(unittest.TestCase):
         error = dict(exit=1, stdout="", stderr="compiler  unavailable")
         self.assertEqual(self.invoke("--refresh", outcomes=[error] * 2), 1)
         self.assertEqual(self.meta.read_bytes(), before)
+
+    def test_late_validation_failure_preserves_earlier_expectations(self):
+        before = self.meta.read_bytes()
+        (self.root / "b.tl").touch()
+        (self.root / "b.json").write_text("{")
+        changed = dict(OK, stdout="changed")
+        self.assertEqual(self.invoke("--refresh", outcomes=[changed] * 2), 1)
+        self.assertEqual(self.meta.read_bytes(), before)
