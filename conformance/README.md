@@ -1,5 +1,7 @@
 # Conformance suite
 
+Run from the repository root with Rust and GNU timeout on Linux. Each plane has 120 seconds. The runner reserves exits 124 and higher for infrastructure failures. Refresh validates the entire selection before replacing any expectations. Each replacement is atomic.
+
 A specification that nobody tests is an opinion. This directory is the part of the repository
 that can disagree with the compiler.
 
@@ -8,7 +10,7 @@ planes (`cargo run --locked --manifest-path tools/native/Cargo.toml -- counts` k
 expectation says — a plane that silently diverges fails the suite, not the user.
 
 ```console
-$ python3 conformance/run.py --tallow /path/to/tallow
+$ cargo run --locked --manifest-path tools/native/Cargo.toml --bin conformance -- --tallow /path/to/tallow
 0 failure(s), 44 case(s) run, 2 skipped
 ```
 
@@ -43,7 +45,7 @@ The two skipped cases on a default binary are the two `requires` feature cases;
 ## Refresh, and why it is the only honest way to record
 
 ```console
-$ python3 conformance/run.py --tallow /path/to/tallow --refresh
+$ cargo run --locked --manifest-path tools/native/Cargo.toml --bin conformance -- --tallow /path/to/tallow --refresh
 ```
 
 `--refresh` runs each program on both planes first and **refuses** to record a case whose
@@ -66,7 +68,7 @@ receipt. Refresh against the engine commit you intend to pin, in the same change
 1. Write the smallest `.tl` program that shows the behaviour, named `NN-topic.tl`.
 2. Run it on both planes by hand and confirm they agree. If they do not, it belongs in
    [`findings/`](findings/) instead — see below.
-3. `python3 conformance/run.py --tallow <binary> --only NN-topic --refresh` to record it.
+3. `cargo run --locked --manifest-path tools/native/Cargo.toml --bin conformance -- --tallow <binary> --only NN-topic --refresh` to record it.
 4. Read the JSON. If it says `reject`, check the code is the one the spec documents for that
    mistake; a new code is a spec change.
 5. Run the whole suite. It must still be green, and the case count must go up by one.
