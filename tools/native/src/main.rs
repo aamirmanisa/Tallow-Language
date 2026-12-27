@@ -1,3 +1,4 @@
+mod generate;
 use regex::Regex;
 use serde_json::Value;
 use std::{env, fs};
@@ -81,6 +82,11 @@ fn counts(data: &Value) -> Result<()> {
     Ok(())
 }
 fn main() -> Result<()> {
+    match env::args().nth(1).as_deref() {
+        Some("generate") => return generate::run(false),
+        Some("drift") => return generate::run(true),
+        _ => {}
+    }
     let data: Value = serde_json::from_slice(&fs::read("spec/generated.json")?)?;
     match env::args().nth(1).as_deref() {
         Some("pin") => println!("{}", pin(&data)?),
