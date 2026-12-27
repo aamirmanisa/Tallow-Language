@@ -14,5 +14,4 @@ jobs:
         with:
           persist-credentials: false
       - name: Verify runner diagnostics and safe refresh
-        working-directory: conformance
-        run: python3 -m unittest -v test_runner
+        run: cargo test --locked --manifest-path tools/native/Cargo.toml --bin conformance

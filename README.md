@@ -80,7 +80,7 @@ flowchart LR
 | **Read it** | The normative specification from lexical form to the generated stdlib contract. | [`spec/00-preface.md`](spec/00-preface.md) |
 | **Verify it** | **46 cases** of `.tl` programs paired with recorded expectations across both planes. | [`conformance/`](conformance/) |
 
-Every chapter's program runs in CI, every generated spec section tracks a pinned `tallowsphere` commit in [`spec/generated.json`](spec/generated.json), and `tools/check_drift.py` fails automatically if prose and engine drift apart.
+Every chapter's program runs in CI, every generated spec section tracks a pinned `tallowsphere` commit in [`spec/generated.json`](spec/generated.json), and `cargo run --locked --manifest-path tools/native/Cargo.toml -- drift --engine <tallowsphere>` fails automatically if prose and engine drift apart.
 
 ---
 
@@ -131,14 +131,14 @@ ok   tutorial/programs/01-hello.tl
 | [05 · Errors](spec/05-errors.md) | Error model, **208 `E…` error codes**, and **62 `W…` warnings** |
 | [06 · Standard library](spec/06-stdlib.md) | Declared surface (**93 modules, 1,249 functions**) |
 
-`tools/check_counts.py` and `tools/check_drift.py` run in CI so counts and generated stdlib docs stay locked to the pinned engine commit in `spec/generated.json`.
+`cargo run --locked --manifest-path tools/native/Cargo.toml -- counts` and `cargo run --locked --manifest-path tools/native/Cargo.toml -- drift --engine <tallowsphere>` run in CI so counts and generated stdlib docs stay locked to the pinned engine commit in `spec/generated.json`.
 
 ---
 
 ## Verify an implementation
 
 ```console
-$ python3 conformance/run.py --tallow /path/to/tallow
+$ cargo run --locked --manifest-path tools/native/Cargo.toml --bin conformance -- --tallow /path/to/tallow
 0 failure(s), 44 case(s) run, 2 skipped
 ```
 
@@ -147,7 +147,7 @@ $ python3 conformance/run.py --tallow /path/to/tallow
 Each case pairs a `.tl` program with recorded JSON expectations (`stdout`, `stderr`, exit code). To regenerate expectations:
 
 ```console
-$ python3 conformance/run.py --tallow /path/to/tallow --refresh
+$ cargo run --locked --manifest-path tools/native/Cargo.toml --bin conformance -- --tallow /path/to/tallow --refresh
 ```
 
 `--refresh` **refuses** to record any case where the interpreter and compiler disagree — guaranteeing the suite defines the *language*, never one backend's quirk.
@@ -160,9 +160,9 @@ assets/         hero and diagram sources (SVG + rendered PNGs)
 spec/           normative specification (00–06) + generated.json pin
 tutorial/       six chapters + standalone runnable programs
 examples/       complete programs (fizzbuzz, optionals, enums, scripts/wc.tl, todo.tl)
-conformance/    46 cases (44 default / 2 opt-in), findings/, run.py
+conformance/    46 cases (44 default / 2 opt-in), findings/, run.rs
 install/        install.sh (checksum + Sigstore + CPU-1 smoke check)
-tools/          generate.py, check_counts.py, check_drift.py
+tools/          native/ (Rust generator, drift and count checks)
 ```
 
 [`conformance/FINDINGS.md`](conformance/FINDINGS.md) tracks programs that uncovered real spec-vs-engine disagreements (closures, direct calls, enum printing) as runnable code rather than prose.
@@ -175,7 +175,7 @@ tools/          generate.py, check_counts.py, check_drift.py
 | | **Tallow-Language** *(this repo)* | **[tallowsphere](https://github.com/aamirmanisa/tallowsphere)** |
 |---|---|---|
 | **Role** | Language spec, tutorial, examples, conformance, installer | Compiler, interpreter, extractor CLI, stdlib, runtime crates |
-| **Language** | Markdown spec + `.tl` programs + Python tooling | Rust (`1.98.1`, edition 2024) + LLVM IR / Cranelift |
+| **Language** | Markdown spec + `.tl` programs + Rust tooling | Rust (`1.98.1`, edition 2024) + LLVM IR / Cranelift |
 | **crates.io** | — | `tallow-abi 0.1.2` · `tallow-bindgen 0.1.1` · `tallow-rt-core 0.1.1` |
 | **License** | CC BY 4.0 (spec) · MIT (examples & tooling) | MIT (root workspace) |
 

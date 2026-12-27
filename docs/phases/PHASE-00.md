@@ -4,6 +4,6 @@
 - [aamirmanisa/tallowsphere](https://github.com/aamirmanisa/tallowsphere/tree/c34fa668b4fb86a82e6947a2e8f5005d47aea254) at `c34fa668b4fb86a82e6947a2e8f5005d47aea254`
 - [aamirmanisa/Tallow-Copy](https://github.com/aamirmanisa/Tallow-Copy/tree/1d4d1b8b171cbfb0328d41d77f6805720377403f) at `1d4d1b8b171cbfb0328d41d77f6805720377403f`
 
-Language metadata records 93 modules and 1,229 functions. The generator pin trails the engine by 12 commits. Run tools/check_counts.py and tools/check_drift.py before refreshing.
+Language metadata records 93 modules and 1,229 functions. The generator pin trails the engine by 12 commits. Run cargo run --locked --manifest-path tools/native/Cargo.toml -- counts and cargo run --locked --manifest-path tools/native/Cargo.toml -- drift --engine <tallowsphere> before refreshing.
 
 Full builds, performance measurements and end-to-end validation remain pending.

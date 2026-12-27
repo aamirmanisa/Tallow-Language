@@ -34,12 +34,7 @@ jobs:
       - name: Read the pinned engine SHA and date
         id: pin
         run: |
-          python3 - <<'PY'
-          import json, os
-          d = json.load(open("spec/generated.json"))
-          open(os.environ["GITHUB_OUTPUT"], "a").write(
-              f"sha={d['engine_sha']}\ndate={d['generated']}\n")
-          PY
+          cargo run --quiet --locked --manifest-path tools/native/Cargo.toml -- pin >> "$GITHUB_OUTPUT"
 
       # tallowsphere is public, so no token is needed to read it. The previous
       # `token: ${{ secrets.ENGINE_REPO_TOKEN }}` failed every run with
@@ -60,7 +55,7 @@ jobs:
       - name: Regenerate and require a clean diff
         run: |
           set -euo pipefail
-          python3 tools/generate.py --engine engine --date "${{ steps.pin.outputs.date }}"
+          cargo run --locked --manifest-path tools/native/Cargo.toml -- generate --engine engine --date "${{ steps.pin.outputs.date }}"
           git diff --stat
           git diff --exit-code || {
             echo "::error::regenerating at the pinned SHA changed the spec — the pin, the generator or the documents disagree"
@@ -81,12 +76,14 @@ jobs:
           fetch-depth: 1
 
       - name: Compare a fresh generation against the committed spec
-        run: python3 tools/check_drift.py --engine engine
+        run: cargo run --locked --manifest-path tools/native/Cargo.toml -- drift --engine engine
 
       # DOC-1 / DOC-2: counts written in README prose must match the tree
       # (error codes from spec/generated.json, cases from conformance/cases).
+      - name: Exercise stale count and invalid pin detection
+        run: cargo test --locked --manifest-path tools/native/Cargo.toml
       - name: Written counts match the tree
-        run: python3 tools/check_counts.py
+        run: cargo run --quiet --locked --manifest-path tools/native/Cargo.toml -- counts
 
   conformance:
     name: Conformance corpus against the pinned engine
@@ -98,11 +95,7 @@ jobs:
       - name: Read the pinned engine SHA
         id: pin
         run: |
-          python3 - <<'PY'
-          import json, os
-          d = json.load(open("spec/generated.json"))
-          open(os.environ["GITHUB_OUTPUT"], "a").write(f"sha={d['engine_sha']}\n")
-          PY
+          cargo run --quiet --locked --manifest-path tools/native/Cargo.toml -- pin >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@v4
         with:
@@ -128,7 +121,7 @@ jobs:
         run: cargo build --locked --bin tallow
 
       - name: Run the corpus on both planes
-        run: python3 conformance/run.py --tallow engine/target/debug/tallow
+        run: cargo run --locked --manifest-path tools/native/Cargo.toml --bin conformance -- --tallow engine/target/debug/tallow
 
   feature-surfaces:
     name: Opt-in surfaces (zk, fhe) against the pinned engine
@@ -140,11 +133,7 @@ jobs:
       - name: Read the pinned engine SHA
         id: pin
         run: |
-          python3 - <<'PY'
-          import json, os
-          d = json.load(open("spec/generated.json"))
-          open(os.environ["GITHUB_OUTPUT"], "a").write(f"sha={d['engine_sha']}\n")
-          PY
+          cargo run --quiet --locked --manifest-path tools/native/Cargo.toml -- pin >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@v4
         with:
@@ -173,5 +162,5 @@ jobs:
         run: cargo build --locked --bin tallow --features zk,fhe
 
       - name: Run the corpus, including the feature cases
-        run: python3 conformance/run.py --tallow engine/target/debug/tallow --features zk,fhe
+        run: cargo run --locked --manifest-path tools/native/Cargo.toml --bin conformance -- --tallow engine/target/debug/tallow --features zk,fhe
 
