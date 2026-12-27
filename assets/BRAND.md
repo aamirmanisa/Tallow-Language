@@ -48,15 +48,17 @@ replace an outlined label with a `<text>` element to make editing easier.
 | `lang-hero-{dark,light}.png` | README hero |
 | `lang-planes-{dark,light}.png` | "One program, two planes" diagram |
 | `src/*.svg` | the editable sources the PNGs are rendered from |
-| `src/brand.py` | tokens, text-to-outline conversion, SVG primitives |
-| `src/make_assets.py` | regenerates the SVGs and renders the PNGs |
+| `src/render.rs` | theme palette, SVG validation and PNG export |
 
 ## Regenerating
 
+Edit the dark SVGs in a vector editor. They contain the original geometry and outlined lettering. To change lettering, edit the paths or create new outlines in the editor. The Rust tool maps the dark palette to the light palette. Running without arguments replaces the light SVGs and renders both themes with Inkscape.
+
+From the repository root with Rust installed, verify the SVG pairs without writing files.
+
 ```console
-$ python3 assets/src/make_assets.py lang
+$ rustc --edition=2021 assets/src/render.rs -o /tmp/tallow-render
+$ /tmp/tallow-render --check
 ```
 
-`brand.py` reads Lato Black and DejaVu Sans Mono from `/usr/share/fonts`. Rasterising uses
-headless Chromium; if it runs under a sandbox that cannot read the checkout (snap Chromium on
-this host cannot read `/root`), copy `assets/src/` somewhere it can open and run it there.
+For PNG export install Inkscape and DejaVu Sans Mono, then run `/tmp/tallow-render`. Check the resulting images before committing because rendering can vary by font and Inkscape version.
