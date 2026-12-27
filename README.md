@@ -138,7 +138,7 @@ ok   tutorial/programs/01-hello.tl
 ## Verify an implementation
 
 ```console
-$ python3 conformance/run.py --tallow /path/to/tallow
+$ cargo run --locked --manifest-path tools/native/Cargo.toml --bin conformance -- --tallow /path/to/tallow
 0 failure(s), 44 case(s) run, 2 skipped
 ```
 
@@ -147,7 +147,7 @@ $ python3 conformance/run.py --tallow /path/to/tallow
 Each case pairs a `.tl` program with recorded JSON expectations (`stdout`, `stderr`, exit code). To regenerate expectations:
 
 ```console
-$ python3 conformance/run.py --tallow /path/to/tallow --refresh
+$ cargo run --locked --manifest-path tools/native/Cargo.toml --bin conformance -- --tallow /path/to/tallow --refresh
 ```
 
 `--refresh` **refuses** to record any case where the interpreter and compiler disagree — guaranteeing the suite defines the *language*, never one backend's quirk.
@@ -160,7 +160,7 @@ assets/         hero and diagram sources (SVG + rendered PNGs)
 spec/           normative specification (00–06) + generated.json pin
 tutorial/       six chapters + standalone runnable programs
 examples/       complete programs (fizzbuzz, optionals, enums, scripts/wc.tl, todo.tl)
-conformance/    46 cases (44 default / 2 opt-in), findings/, run.py
+conformance/    46 cases (44 default / 2 opt-in), findings/, run.rs
 install/        install.sh (checksum + Sigstore + CPU-1 smoke check)
 tools/          generate.py, native/, check_drift.py
 ```
@@ -175,7 +175,7 @@ tools/          generate.py, native/, check_drift.py
 | | **Tallow-Language** *(this repo)* | **[tallowsphere](https://github.com/aamirmanisa/tallowsphere)** |
 |---|---|---|
 | **Role** | Language spec, tutorial, examples, conformance, installer | Compiler, interpreter, extractor CLI, stdlib, runtime crates |
-| **Language** | Markdown spec + `.tl` programs + Python tooling | Rust (`1.98.1`, edition 2024) + LLVM IR / Cranelift |
+| **Language** | Markdown spec + `.tl` programs + Rust and Python tooling | Rust (`1.98.1`, edition 2024) + LLVM IR / Cranelift |
 | **crates.io** | — | `tallow-abi 0.1.2` · `tallow-bindgen 0.1.1` · `tallow-rt-core 0.1.1` |
 | **License** | CC BY 4.0 (spec) · MIT (examples & tooling) | MIT (root workspace) |
 
