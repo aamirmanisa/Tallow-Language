@@ -55,7 +55,7 @@ jobs:
       - name: Regenerate and require a clean diff
         run: |
           set -euo pipefail
-          python3 tools/generate.py --engine engine --date "${{ steps.pin.outputs.date }}"
+          cargo run --locked --manifest-path tools/native/Cargo.toml -- generate --engine engine --date "${{ steps.pin.outputs.date }}"
           git diff --stat
           git diff --exit-code || {
             echo "::error::regenerating at the pinned SHA changed the spec — the pin, the generator or the documents disagree"
@@ -76,7 +76,7 @@ jobs:
           fetch-depth: 1
 
       - name: Compare a fresh generation against the committed spec
-        run: python3 tools/check_drift.py --engine engine
+        run: cargo run --locked --manifest-path tools/native/Cargo.toml -- drift --engine engine
 
       # DOC-1 / DOC-2: counts written in README prose must match the tree
       # (error codes from spec/generated.json, cases from conformance/cases).
