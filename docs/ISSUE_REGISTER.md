@@ -12,4 +12,4 @@ No remaining items from the initial Python runner register. Cross-runner equival
 - TL-02 · P0 · Refresh dropped mode selection. Round-trip metadata and preserve files on disagreement.
 - TL-03 · P1 · Missing JSON raised a traceback. Continue with subsequent cases.
 
-[PR #10](https://github.com/aamirmanisa/Tallow-Language/pull/10) and the [runner tests](../conformance/test_runner.py) cover invalid selections, zero executions, metadata preservation, late validation failure and malformed inputs. TL-01 through TL-03 are resolved for Python. Cross-runner parity remains open in Tallowsphere.
+[PR #10](https://github.com/aamirmanisa/Tallow-Language/pull/10) and the [runner tests](../conformance/test_runner.rs) cover invalid selections, zero executions, metadata preservation, late validation failure and malformed inputs. TL-01 through TL-03 are covered by the Rust runner. Cross-runner parity remains open in Tallowsphere.
