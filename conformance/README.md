@@ -4,7 +4,7 @@ A specification that nobody tests is an opinion. This directory is the part of t
 that can disagree with the compiler.
 
 Every program in `cases/` is paired with a recorded expectation and run on both execution
-planes (`tools/check_counts.py` keeps the counts written below in step with the directory). A case passes only when the interpreter **and** the compiler produce what the
+planes (`cargo run --locked --manifest-path tools/native/Cargo.toml -- counts` keeps the counts written below in step with the directory). A case passes only when the interpreter **and** the compiler produce what the
 expectation says — a plane that silently diverges fails the suite, not the user.
 
 ```console
