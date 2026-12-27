@@ -24,7 +24,7 @@ answered with "write the case first".
 ```console
 $ cargo run --locked --manifest-path tools/native/Cargo.toml --bin conformance -- --tallow /path/to/tallow     # corpus, both planes
 $ ./tutorial/run-all.sh /path/to/tallow                   # chapters and examples
-$ python3 tools/check_drift.py --engine /path/to/tallowsphere   # spec vs engine
+$ cargo run --locked --manifest-path tools/native/Cargo.toml -- drift --engine /path/to/tallowsphere   # spec vs engine
 ```
 
 All three must pass, and the output you paste into the description must be the output you got —
@@ -48,7 +48,7 @@ which claim was wrong — the correction is the reviewable part.
 ## Editing rules
 
 - **Do not hand-edit generated chapters.** `spec/01`, `05` and `06` are produced by
-  `tools/generate.py`; fix the generator or the engine instead. See [`spec/README.md`](spec/README.md).
+  `tools/native`; fix the generator or the engine instead. See [`spec/README.md`](spec/README.md).
 - **Do not record an expectation by hand.** Use `--refresh`; it refuses a case whose planes
   disagree.
 - **Do not carry an unlabelled number.** Quantitative claims in prose carry `[measured YYYY-MM-DD]`
