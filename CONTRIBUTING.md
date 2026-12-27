@@ -22,7 +22,7 @@ answered with "write the case first".
 ## Before you open a pull request
 
 ```console
-$ python3 conformance/run.py --tallow /path/to/tallow     # corpus, both planes
+$ cargo run --locked --manifest-path tools/native/Cargo.toml --bin conformance -- --tallow /path/to/tallow     # corpus, both planes
 $ ./tutorial/run-all.sh /path/to/tallow                   # chapters and examples
 $ python3 tools/check_drift.py --engine /path/to/tallowsphere   # spec vs engine
 ```
