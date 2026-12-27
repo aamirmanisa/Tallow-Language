@@ -5,14 +5,7 @@ PREFIX="${PREFIX:-$HOME/.local}"
 REPO="${TALLOW_REPO:-aamirmanisa/tallowsphere}"
 VERSION="${TALLOW_VERSION:-1.8.0}"
 
-# Ensure non-interactive bash shells see ~/.local/bin on PATH.
-if [ -f "$HOME/.bashrc" ]; then
-    sed -i '/case \$- in/,/esac/d' "$HOME/.bashrc" 2>/dev/null || true
-fi
-touch "$HOME/.bashrc"
-if ! grep -qxF 'export PATH="$HOME/.local/bin:$PATH"' "$HOME/.bashrc"; then
-    echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.bashrc"
-fi
+# Keep PATH local to this setup process. Leave user shell profiles intact.
 export PATH="$PREFIX/bin:$PATH"
 
 # Ensure clang is available for native compilation.
