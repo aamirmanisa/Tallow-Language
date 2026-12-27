@@ -121,7 +121,7 @@ jobs:
         run: cargo build --locked --bin tallow
 
       - name: Run the corpus on both planes
-        run: python3 conformance/run.py --tallow engine/target/debug/tallow
+        run: cargo run --locked --manifest-path tools/native/Cargo.toml --bin conformance -- --tallow engine/target/debug/tallow
 
   feature-surfaces:
     name: Opt-in surfaces (zk, fhe) against the pinned engine
@@ -162,5 +162,5 @@ jobs:
         run: cargo build --locked --bin tallow --features zk,fhe
 
       - name: Run the corpus, including the feature cases
-        run: python3 conformance/run.py --tallow engine/target/debug/tallow --features zk,fhe
+        run: cargo run --locked --manifest-path tools/native/Cargo.toml --bin conformance -- --tallow engine/target/debug/tallow --features zk,fhe
 
