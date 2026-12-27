@@ -3,7 +3,13 @@ name = "tallow-spec"
 version = "0.1.0"
 edition = "2021"
 publish = false
+default-run = "tallow-spec"
 
 [dependencies]
 serde_json = "1"
 regex = "1"
+serde = "1"
+
+[[bin]]
+name = "conformance"
+path = "../../conformance/run.rs"
