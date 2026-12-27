@@ -131,7 +131,7 @@ ok   tutorial/programs/01-hello.tl
 | [05 · Errors](spec/05-errors.md) | Error model, **208 `E…` error codes**, and **62 `W…` warnings** |
 | [06 · Standard library](spec/06-stdlib.md) | Declared surface (**93 modules, 1,249 functions**) |
 
-`tools/check_counts.py` and `tools/check_drift.py` run in CI so counts and generated stdlib docs stay locked to the pinned engine commit in `spec/generated.json`.
+`cargo run --locked --manifest-path tools/native/Cargo.toml -- counts` and `tools/check_drift.py` run in CI so counts and generated stdlib docs stay locked to the pinned engine commit in `spec/generated.json`.
 
 ---
 
@@ -162,7 +162,7 @@ tutorial/       six chapters + standalone runnable programs
 examples/       complete programs (fizzbuzz, optionals, enums, scripts/wc.tl, todo.tl)
 conformance/    46 cases (44 default / 2 opt-in), findings/, run.py
 install/        install.sh (checksum + Sigstore + CPU-1 smoke check)
-tools/          generate.py, check_counts.py, check_drift.py
+tools/          generate.py, native/, check_drift.py
 ```
 
 [`conformance/FINDINGS.md`](conformance/FINDINGS.md) tracks programs that uncovered real spec-vs-engine disagreements (closures, direct calls, enum printing) as runnable code rather than prose.
