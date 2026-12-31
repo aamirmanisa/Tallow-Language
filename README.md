@@ -21,7 +21,7 @@
 </p>
 
 ![specification 00–06 · normative](https://img.shields.io/badge/specification-00%E2%80%9306%20normative-E39B3E?style=flat-square&labelColor=171513)
-![conformance 46 cases](https://img.shields.io/badge/conformance-46%20cases-E39B3E?style=flat-square&labelColor=171513)
+![conformance 63 cases](https://img.shields.io/badge/conformance-63%20cases-E39B3E?style=flat-square&labelColor=171513)
 ![error catalogue 208 codes](https://img.shields.io/badge/error%20catalogue-208%20codes-E39B3E?style=flat-square&labelColor=171513)
 ![licence CC BY 4.0 + MIT](https://img.shields.io/badge/licence-CC%20BY%204.0%20%2B%20MIT-6E675D?style=flat-square&labelColor=171513)
 [![spec freshness and conformance](https://github.com/aamirmanisa/Tallow-Language/actions/workflows/spec-freshness.yml/badge.svg)](https://github.com/aamirmanisa/Tallow-Language/actions/workflows/spec-freshness.yml)
@@ -78,7 +78,7 @@ flowchart LR
 |---|---|---|
 | **Learn it** | Six short, runnable chapters — finish in an evening, not a weekend. | [`tutorial/`](tutorial/) |
 | **Read it** | The normative specification from lexical form to the generated stdlib contract. | [`spec/00-preface.md`](spec/00-preface.md) |
-| **Verify it** | **46 cases** of `.tl` programs paired with recorded expectations across both planes. | [`conformance/`](conformance/) |
+| **Verify it** | **63 cases** of `.tl` programs paired with recorded expectations across both planes. | [`conformance/`](conformance/) |
 
 Every chapter's program runs in CI, every generated spec section tracks a pinned `tallowsphere` commit in [`spec/generated.json`](spec/generated.json), and `cargo run --locked --manifest-path tools/native/Cargo.toml -- drift --engine <tallowsphere>` fails automatically if prose and engine drift apart.
 
@@ -139,10 +139,10 @@ ok   tutorial/programs/01-hello.tl
 
 ```console
 $ cargo run --locked --manifest-path tools/native/Cargo.toml --bin conformance -- --tallow /path/to/tallow
-0 failure(s), 44 case(s) run, 2 skipped
+0 failure(s), 61 case(s) run, 2 skipped
 ```
 
-*(The 2 skipped cases exercise opt-in `zk` and `fhe` features; build with `--features zk,fhe` to run them.)*
+*(The 2 skipped cases exercise opt-in `zk` and `fhe` features; build with `--features zk,fhe` to run them. A third, `54-connection-refused`, is skipped unless `TALLOW_SCOPE_REGISTER` points at a scope register.)*
 
 Each case pairs a `.tl` program with recorded JSON expectations (`stdout`, `stderr`, exit code). To regenerate expectations:
 
@@ -160,7 +160,7 @@ assets/         hero and diagram sources (SVG + rendered PNGs)
 spec/           normative specification (00–06) + generated.json pin
 tutorial/       six chapters + standalone runnable programs
 examples/       complete programs (fizzbuzz, optionals, enums, scripts/wc.tl, todo.tl)
-conformance/    46 cases (44 default / 2 opt-in), findings/, run.rs
+conformance/    63 cases (60 default / 2 opt-in / 1 env-gated), findings/, run.rs
 install/        install.sh (checksum + Sigstore + CPU-1 smoke check)
 tools/          native/ (Rust generator, drift and count checks)
 ```

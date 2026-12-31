@@ -11,7 +11,7 @@ expectation says — a plane that silently diverges fails the suite, not the use
 
 ```console
 $ cargo run --locked --manifest-path tools/native/Cargo.toml --bin conformance -- --tallow /path/to/tallow
-0 failure(s), 44 case(s) run, 2 skipped
+0 failure(s), 61 case(s) run, 2 skipped
 ```
 
 ## The pair
@@ -39,7 +39,7 @@ Optional keys narrow what a case needs from the binary:
 - `requires_env` — an environment variable the case needs (for example `TALLOW_SCOPE_REGISTER`
   for a network case); without it the case is skipped and the skip is printed.
 
-The two skipped cases on a default binary are the two `requires` feature cases;
+The two skipped cases on a default binary (with `TALLOW_SCOPE_REGISTER` set) are the two `requires` feature cases;
 `--features zk,fhe` runs them too.
 
 ## Refresh, and why it is the only honest way to record
